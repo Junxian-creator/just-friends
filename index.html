@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7F3EA">
+<meta property="og:title" content="我們真的只是朋友！｜RICOH 偷拍實測版">
+<meta property="og:description" content="按住偷拍、放開裝沒事。被小峮回頭抓到當場社死抽戀愛籤！">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://junxian-creator.github.io/just-friends/">
+<meta property="og:image" content="https://junxian-creator.github.io/just-friends/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>我們真的只是朋友！</title>
+<style>
+  :root {
+    --paper: #F7F3EA;
+    --paper-deep: #ECE5D6;
+    --paper-watch: #EAE6DC;
+    --paper-ginkgo: #FDF2CF;
+    --ink: #2A2421;
+    --ink-soft: #6C6158;
+    --red: #C9382E;
+    --red-bright: #DF4B3F;
+    --gold: #E5AC2E;
+    --gold-light: #F7D97E;
+    --slate: #566E82;
+    --blush: #EA8F8D;
+    --shadow-hard: 3px 3px 0 #2A2421;
+    --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgba(42,36,33,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,36,33,0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+    border-left: 1px solid rgba(42,36,33,0.12);
+    border-right: 1px solid rgba(42,36,33,0.12);
+    overflow: hidden;
+  }
+
+  /* 舞台與狀態底色：正常轉頭不使用任何紅色邊框或紅暈 */
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    transition: background-color 0.16s ease;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+
+  #stage.state-ginkgo {
+    background-color: var(--paper-ginkgo);
+  }
+
+  #stage.state-watching {
+    background-color: var(--paper-watch);
+  }
+
+  #stage.state-caught {
+    animation: shakeHard 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes shakeHard {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    15% { transform: translate(-9px, 6px) rotate(-1.2deg); }
+    30% { transform: translate(10px, -6px) rotate(1.1deg); }
+    45% { transform: translate(-7px, -4px) rotate(-0.8deg); }
+    65% { transform: translate(6px, 5px) rotate(0.6deg); }
+    85% { transform: translate(-3px, 2px) rotate(-0.2deg); }
+  }
+
+  /* 轉頭時的低飽和深灰漫畫集中線（絕非紅色警告） */
+  #focus-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 4;
+    background: repeating-conic-gradient(
+      from 0deg at 50% 44%,
+      rgba(42, 36, 33, 0.11) 0deg 2.2deg,
+      transparent 2.2deg 9.5deg
+    );
+    -webkit-mask-image: radial-gradient(circle at 50% 44%, transparent 24%, #000 72%);
+    mask-image: radial-gradient(circle at 50% 44%, transparent 24%, #000 72%);
+    transition: opacity 0.06s linear;
+  }
+
+  #stage.state-watching #focus-lines {
+    opacity: 1;
+  }
+
+  /* 銀杏飄落層 & 超過 60 張時不擋畫面的淡心點綴 */
+  #ginkgo-layer, #heart-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .falling-leaf {
+    position: absolute;
+    top: -36px;
+    width: 26px;
+    height: 26px;
+    opacity: 0.9;
+    animation: leafFall linear forwards;
+  }
+
+  @keyframes leafFall {
+    0% { transform: translate(0, -10px) rotate(0deg); opacity: 0.95; }
+    50% { transform: translate(var(--sway, 32px), 50vh) rotate(180deg); opacity: 0.9; }
+    100% { transform: translate(calc(var(--sway, 32px) * -0.5), 108vh) rotate(340deg); opacity: 0; }
+  }
+
+  .float-heart {
+    position: absolute;
+    bottom: 26%;
+    font-size: 16px;
+    color: var(--blush);
+    opacity: 0;
+    animation: heartDrift 2.2s ease-out forwards;
+  }
+
+  @keyframes heartDrift {
+    0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+    20% { opacity: 0.65; }
+    100% { transform: translate(var(--hx, 14px), -140px) scale(1.1); opacity: 0; }
+  }
+
+  /* 頂部極簡 HUD */
+  #hud {
+    position: absolute;
+    top: env(safe-area-inset-top, 10px);
+    left: 0;
+    right: 0;
+    padding: 12px 14px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  #hud.hidden { display: none; }
+
+  .hud-counter {
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .hud-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  #hud-count {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  #hud-mode {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 8px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    background: #FFFDF8;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  #hud-mode.mode-ginkgo {
+    background: var(--gold-light);
+  }
+
+  #hud-mode.mode-watch {
+    background: #DFE3E8;
+    color: #2A2421;
+  }
+
+  #hud-mode.mode-hold {
+    background: var(--ink);
+    color: #FFFDF8;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: #FFFDF8;
+    box-shadow: 2px 2px 0 var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    color: var(--ink);
+  }
+
+  .icon-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  /* 靜音鈕在首頁也能點 */
+  #btn-mute-global {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 10px) + 12px);
+    right: 14px;
+    z-index: 40;
+  }
+
+  /* 相機角落小縮圖疊層 */
+  #shot-thumbs {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 10px) + 64px);
+    left: 14px;
+    width: 78px;
+    height: 62px;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  .mini-thumb {
+    position: absolute;
+    width: 48px;
+    height: 36px;
+    background: #FFFDF8;
+    border: 1.5px solid var(--ink);
+    padding: 2px 2px 5px;
+    box-shadow: 1px 1px 0 rgba(42,36,33,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: transform 0.15s ease;
+  }
+
+  /* 角色舞台區 */
+  #arena {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: calc(env(safe-area-inset-top, 12px) + 74px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* 小峮（上方主視覺） */
+  #xiaochun-wrap {
+    position: relative;
+    width: 248px;
+    height: 256px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center 55%;
+    transition: transform 0.05s steps(1, end);
+  }
+
+  #stage.state-watching #xiaochun-wrap {
+    transform: scale(1.22) translateY(8px);
+  }
+
+  #stage.state-playing #xiaochun-back {
+    animation: idleBob 2.4s ease-in-out infinite;
+  }
+
+  #stage.state-playing #xiaochun-back.sipping {
+    animation: sipDip 0.55s ease-in-out;
+  }
+
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes sipDip {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    45% { transform: translateY(8px) rotate(-2.5deg); }
+  }
+
+  #xiaochun-back, #xiaochun-front, #xiaochun-ginkgo {
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  #xiaochun-wrap.pose-back #xiaochun-back { display: block; }
+  #xiaochun-wrap.pose-front #xiaochun-front { display: block; }
+  #xiaochun-wrap.pose-ginkgo #xiaochun-ginkgo { display: block; }
+
+  /* 轉頭時非紅色的中性墨字標示（清楚告知「現在正看過來」） */
+  #watch-tag {
+    position: absolute;
+    top: -10px;
+    right: -12px;
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.05s linear, transform 0.06s linear;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  #stage.state-watching #watch-tag {
+    opacity: 1;
+    transform: scale(1) rotate(5deg);
+  }
+
+  /* 寬限期若仍按住，只顯示琥珀墨小字提醒「快放開！」（不閃紅框） */
+  #watch-tag.warn-hold {
+    background: var(--gold-light);
+    color: var(--ink);
+  }
+
+  /* 銀杏彩蛋提示標牌 */
+  #ginkgo-tag {
+    position: absolute;
+    top: -6px;
+    left: -18px;
+    background: var(--gold-light);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink);
+    transform: rotate(-6deg);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+  }
+
+  #stage.state-ginkgo #ginkgo-tag {
+    opacity: 1;
+  }
+
+  /* 地面 / 相框分界感 */
+  .ground-line {
+    width: 78%;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 16px);
+    opacity: 0.25;
+    margin-top: -18px;
+  }
+
+  /* 小謙（下方操作視角主角） */
+  #xiaochien-wrap {
+    position: relative;
+    width: 224px;
+    height: 186px;
+    margin-top: auto;
+    transition: transform 0.08s ease;
+  }
+
+  #xiaochien-wrap.is-shooting {
+    transform: translateY(-10px);
+  }
+
+  #xiaochien-wrap.is-hiding {
+    transform: translateY(10px) scale(0.98);
+  }
+
+  #xiaochien-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 連拍閃光（輕微紙白，不是紅框） */
+  #shutter-pulse {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  #shutter-pulse.flash {
+    animation: whitePop 0.09s ease-out;
+  }
+
+  @keyframes whitePop {
+    0% { opacity: 0.42; }
+    100% { opacity: 0; }
+  }
+
+  /* 底部手勢操作提示條 */
+  #play-hint {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 10px) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: rgba(255,253,248,0.92);
+    border: 1.5px solid rgba(42,36,33,0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    z-index: 14;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* 吐槽氣泡（驚險放開 / 連拍） */
+  #whisper-pop {
+    position: absolute;
+    left: 50%;
+    bottom: 204px;
+    transform: translateX(-50%) scale(0.9);
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 18;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  #whisper-pop.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* --- 只在「真的被抓包」才顯示的紅色邊框、裂痕與團扇 --- */
+  #caught-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 20;
+    box-shadow: inset 0 0 0 11px var(--red), inset 0 0 65px rgba(201,56,46,0.45);
+    background: rgba(201,56,46,0.14);
+  }
+
+  #stage.state-caught #caught-vignette {
+    opacity: 1;
+    animation: caughtFlash 0.18s steps(2, end) 2;
+  }
+
+  @keyframes caughtFlash {
+    0% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  #crack-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 22;
+  }
+
+  #stage.state-caught #crack-overlay.show-crack {
+    opacity: 1;
+  }
+
+  #fan-slam {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 240px;
+    height: 240px;
+    transform: translate(-50%, -50%) scale(2.4) rotate(-32deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 24;
+  }
+
+  #stage.state-caught #fan-slam.play-slam {
+    animation: fanSlap 0.36s cubic-bezier(.15,.85,.35,1.15) forwards;
+  }
+
+  @keyframes fanSlap {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(-36deg); }
+    45% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(8deg); }
+    100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+  }
+
+  #stamp-caught {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%) scale(2.5) rotate(-11deg);
+    border: 5px solid var(--red);
+    color: var(--red);
+    background: rgba(255,253,248,0.92);
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 900;
+    padding: 8px 18px;
+    letter-spacing: 0.08em;
+    box-shadow: 0 0 0 2px var(--red) inset;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 26;
+    white-space: nowrap;
+  }
+
+  #stage.state-caught #stamp-caught.play-stamp {
+    animation: stampDrop 0.24s cubic-bezier(.2,.95,.3,1.2) 0.14s forwards;
+  }
+
+  @keyframes stampDrop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(-18deg); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-9deg); }
+  }
+
+  #reverse-banner {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: #FFFDF8;
+    border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--red);
+    padding: 12px 20px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 27;
+    white-space: nowrap;
+  }
+
+  #reverse-banner.show {
+    animation: revPop 0.28s ease-out forwards;
+  }
+
+  @keyframes revPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(1.3) rotate(4deg); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+  }
+
+  /* --- 首頁（極簡 3 元素） --- */
+  #screen-home {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    background-image:
+      linear-gradient(rgba(42,36,33,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,36,33,0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px calc(env(safe-area-inset-bottom, 16px) + 28px);
+    z-index: 30;
+  }
+
+  #screen-home.hidden { display: none; }
+
+  .home-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .home-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.25;
+    margin: 0 0 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .home-duo {
+    width: 290px;
+    height: 196px;
+    margin: 16px 0 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+  }
+
+  .btn-primary {
+    width: 100%;
+    max-width: 268px;
+    padding: 15px 24px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    font-family: var(--font-serif);
+    background: var(--red);
+    color: #FFFDF8;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+
+  .btn-primary:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .home-hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .home-links {
+    margin-top: 22px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .btn-link {
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    padding: 6px 8px;
+    font-family: var(--font-sans);
+  }
+
+  /* --- 結算畫面（可捲動紙本報告＋恋みくじ） --- */
+  #screen-result {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 35;
+    padding: calc(env(safe-area-inset-top, 12px) + 60px) 16px calc(env(safe-area-inset-bottom, 16px) + 28px);
+  }
+
+  #screen-result.hidden { display: none; }
+
+  /* RICOH 翻轉螢幕證物框 */
+  .ricoh-shell {
+    background: #1E1C1A;
+    border-radius: 10px;
+    padding: 12px 12px 14px;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-hard);
+    margin-bottom: 14px;
+  }
+
+  .ricoh-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+
+  .ricoh-brand {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: #96908A;
+    font-weight: 800;
+  }
+
+  .ricoh-rec {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #E7645A;
+    font-weight: 700;
+  }
+
+  .ricoh-lcd {
+    position: relative;
+    background: #F4ECE0;
+    border: 1px solid #3D3833;
+    border-radius: 4px;
+    height: 158px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ricoh-meta-tl, .ricoh-meta-br {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(30,28,26,0.72);
+    color: #FFFDF8;
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+
+  .ricoh-meta-tl { top: 6px; left: 6px; }
+  .ricoh-meta-br { bottom: 6px; right: 6px; }
+
+  .ricoh-stamp-mini {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 2px solid var(--red);
+    color: var(--red);
+    background: rgba(255,253,248,0.88);
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 12px;
+    padding: 2px 6px;
+    transform: rotate(6deg);
+  }
+
+  .res-score-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .res-big {
+    font-family: var(--font-mono);
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .res-unit {
+    font-size: 14px;
+    font-weight: 800;
+    margin-left: 4px;
+  }
+
+  .res-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #FFFDF8;
+  }
+
+  .excuse-box {
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .excuse-box span {
+    color: var(--red);
+    font-weight: 900;
+  }
+
+  /* 假群組對話截圖 */
+  .chat-card {
+    background: #E8ECEF;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+
+  .chat-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chat-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .chat-line:last-child { margin-bottom: 0; }
+
+  .chat-name {
+    font-weight: 800;
+    color: #465460;
+    flex-shrink: 0;
+  }
+
+  .chat-bubble {
+    background: #FFFFFF;
+    border: 1px solid rgba(42,36,33,0.18);
+    padding: 4px 8px;
+    border-radius: 4px 10px 10px 10px;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  .chat-line.self .chat-name { color: var(--red); }
+  .chat-line.self .chat-bubble { background: #FFF2E6; }
+
+  /* 還原日本「恋みくじ」紅色波浪框靈籤卡 */
+  .omikuji-card {
+    position: relative;
+    background: #FFFEFA;
+    border: 2px solid var(--ink);
+    padding: 10px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-hard);
+  }
+
+  .omikuji-wave {
+    border: 2px dashed var(--red);
+    outline: 1.5px solid rgba(201,56,46,0.38);
+    outline-offset: -6px;
+    padding: 12px 12px 10px;
+    position: relative;
+  }
+
+  .omi-seal {
+    width: 118px;
+    margin: 0 auto 10px;
+    border: 1.5px solid var(--red);
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 900;
+    background: #FFFDF8;
+  }
+
+  .omi-body {
+    display: grid;
+    grid-template-columns: 1fr 78px;
+    gap: 10px;
+    border-bottom: 1.5px solid var(--red);
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+  }
+
+  .omi-pill {
+    display: inline-block;
+    background: var(--red);
+    color: #FFFDF8;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .omi-fortune-text {
+    font-family: var(--font-serif);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .omi-poem-col {
+    border-left: 1px dashed rgba(201,56,46,0.55);
+    padding-left: 8px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--red);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .omi-rank-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1.5px solid var(--red);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-family: var(--font-serif);
+  }
+
+  .omi-rank-row div:first-child {
+    border-right: 1px solid var(--red);
+  }
+
+  .omi-num {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .omi-luck {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--red);
+  }
+
+  .omi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .omi-cell {
+    background: #FAF6EC;
+    border: 1px solid rgba(201,56,46,0.28);
+    padding: 5px 7px;
+  }
+
+  .omi-cell b {
+    color: var(--red);
+    display: block;
+    font-family: var(--font-serif);
+    margin-bottom: 1px;
+  }
+
+  .omi-footer-note {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align: center;
+    font-weight: 700;
+  }
+
+  /* 登榜表單 */
+  .submit-card {
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .overtake-note {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+
+  .submit-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  #inp-nick {
+    flex: 1;
+    min-width: 0;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  .btn-sub {
+    background: var(--ink);
+    color: #FFFDF8;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-sub:disabled { opacity: 0.55; cursor: default; }
+
+  #submit-msg {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .btn-outline {
+    background: #FFFDF8;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 11px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-outline:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .btn-replay-full {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  /* 通用 Modal */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(42,36,33,0.58);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.hidden { display: none; }
+
+  .modal-box {
+    width: 100%;
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 16px;
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+  }
+
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    margin: 0;
+  }
+
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 6px;
+    border-bottom: 1px dashed rgba(42,36,33,0.28);
+    font-size: 13px;
+  }
+
+  .rank-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .rank-idx {
+    font-family: var(--font-mono);
+    font-weight: 900;
+    width: 22px;
+    color: var(--red);
+  }
+
+  .rank-name {
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .crown-vip {
+    font-size: 10px;
+    background: var(--gold-light);
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-weight: 900;
+  }
+
+  .rank-pts {
+    font-family: var(--font-mono);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .col-item {
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px;
+    background: #FFFDF8;
+    font-size: 11px;
+  }
+
+  .col-item.locked {
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+    border-style: dashed;
+  }
+
+  #share-preview-img {
+    width: 100%;
+    max-height: 54dvh;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 10px;
+    border: 2px solid var(--ink);
+    background: #FFFDF8;
+  }
+
+  #copy-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #FFFDF8;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    z-index: 70;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  #copy-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 全域靜音按鈕 -->
+  <button id="btn-mute-global" class="icon-btn" type="button" aria-label="音效開關">🔊</button>
+
+  <!-- 遊戲主舞台 -->
+  <div id="stage">
+    <div id="focus-lines"></div>
+    <div id="ginkgo-layer"></div>
+    <div id="heart-layer"></div>
+    <div id="shutter-pulse"></div>
+
+    <!-- 頂部 HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-counter">
+        <span class="hud-label">連拍</span>
+        <span id="hud-count">0</span>
+        <span class="hud-label">張</span>
+      </div>
+      <div class="hud-right" style="padding-right:44px;">
+        <span id="hud-mode">背對中</span>
+      </div>
+    </div>
+
+    <div id="shot-thumbs"></div>
+
+    <!-- 角色互動區 -->
+    <div id="arena">
+      <div id="xiaochun-wrap" class="pose-back">
+        <div id="ginkgo-tag">銀杏 ×2 狂拍！</div>
+        <div id="watch-tag">盯——</div>
+
+        <!-- 1. 純背影（完全無預備怒容） -->
+        <svg id="xiaochun-back" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 百褶裙背面 -->
+          <path d="M68 188 L152 188 L166 226 L54 226 Z" fill="#6F747A" stroke="#2A2421" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M84 188 L78 226 M102 188 L100 226 M120 188 L122 226 M138 188 L144 226" stroke="#2A2421" stroke-width="1.8"/>
+          <!-- 黑上衣背面 -->
+          <path d="M62 126 Q110 112 158 126 L162 192 L58 192 Z" fill="#2A2421" stroke="#2A2421" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 右手拿飲料露一點點 -->
+          <g transform="translate(152,138) rotate(16)">
+            <rect x="0" y="0" width="22" height="36" rx="6" fill="#F2E2A2" stroke="#2A2421" stroke-width="2.6"/>
+            <rect x="4" y="-7" width="14" height="8" rx="2" fill="#D5574B" stroke="#2A2421" stroke-width="2.2"/>
+          </g>
+          <!-- 左手團扇背面 -->
+          <g transform="translate(26,120) rotate(-18)">
+            <rect x="24" y="42" width="7" height="32" rx="3" fill="#D7AA63" stroke="#2A2421" stroke-width="2.4"/>
+            <circle cx="27" cy="24" r="24" fill="#F4EDE0" stroke="#2A2421" stroke-width="2.6"/>
+            <path d="M12 24 L42 24 M27 8 L27 40" stroke="#C5B9A5" stroke-width="1.6"/>
+          </g>
+          <!-- 頸與耳尖微紅 -->
+          <circle cx="57" cy="86" r="8" fill="#F7CEB8" stroke="#2A2421" stroke-width="2.6"/>
+          <circle cx="163" cy="86" r="8" fill="#F7CEB8" stroke="#2A2421" stroke-width="2.6"/>
+          <ellipse id="xc-back-blush-l" cx="56" cy="87" rx="4.5" ry="3.5" fill="#EA8F8D" opacity="0"/>
+          <ellipse id="xc-back-blush-r" cx="164" cy="87" rx="4.5" ry="3.5" fill="#EA8F8D" opacity="0"/>
+          <!-- 棕色長直髮純背面 -->
+          <path d="M56 76 C52 34 78 18 110 18 C142 18 168 34 164 76 L172 152 Q142 162 110 156 Q78 162 48 152 Z" fill="#6F4733" stroke="#2A2421" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 髮絲光澤與分層 -->
+          <path d="M78 48 Q110 42 142 48" stroke="#9B6E55" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+          <path d="M84 82 L82 148 M110 76 L110 150 M136 82 L138 148" stroke="#4D2F21" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 2. 正面瞬間回頭怒瞪（硬切登場） -->
+        <svg id="xiaochun-front" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 百褶裙 -->
+          <path d="M68 188 L152 188 L166 226 L54 226 Z" fill="#6F747A" stroke="#2A2421" stroke-width="3.2"/>
+          <!-- 黑上衣＋白領子 -->
+          <path d="M62 126 Q110 112 158 126 L160 192 L60 192 Z" fill="#2A2421" stroke="#2A2421" stroke-width="3"/>
+          <path d="M92 122 L110 144 L128 122 Z" fill="#FFFFFF" stroke="#2A2421" stroke-width="2.4"/>
+          <!-- 白手錶 -->
+          <rect x="148" y="158" width="14" height="8" rx="2" fill="#FFFFFF" stroke="#2A2421" stroke-width="2"/>
+          <!-- 團扇舉到胸側 -->
+          <g transform="translate(18,96) rotate(-14)">
+            <rect x="26" y="48" width="7" height="32" rx="3" fill="#D7AA63" stroke="#2A2421" stroke-width="2.5"/>
+            <circle cx="29" cy="26" r="26" fill="#CBE1E8" stroke="#2A2421" stroke-width="2.8"/>
+            <circle cx="29" cy="26" r="14" fill="#F9DFD4" stroke="#C9382E" stroke-width="1.6"/>
+            <text x="29" y="31" text-anchor="middle" font-size="14" font-weight="900" fill="#C9382E">扇</text>
+          </g>
+          <!-- 右手玻璃瓶飲料 -->
+          <g transform="translate(160,124) rotate(8)">
+            <rect x="0" y="6" width="24" height="40" rx="6" fill="#F5DE8C" stroke="#2A2421" stroke-width="2.6"/>
+            <rect x="5" y="-2" width="14" height="9" rx="2" fill="#C9382E" stroke="#2A2421" stroke-width="2.2"/>
+            <rect x="3" y="20" width="18" height="12" rx="2" fill="#FFFFFF" stroke="#2A2421" stroke-width="1.4"/>
+          </g>
+          <!-- 後髮 -->
+          <path d="M52 72 C48 28 76 16 110 16 C144 16 172 28 168 72 L176 144 Q146 152 110 150 Q74 152 44 144 Z" fill="#6F4733" stroke="#2A2421" stroke-width="3.2"/>
+          <!-- 臉 -->
+          <ellipse cx="110" cy="86" rx="46" ry="42" fill="#FCE0CC" stroke="#2A2421" stroke-width="3"/>
+          <!-- 腮紅（隨張數平滑加深） -->
+          <ellipse id="xc-front-blush-l" cx="80" cy="98" rx="11" ry="6.5" fill="#EA8F8D" opacity="0.22"/>
+          <ellipse id="xc-front-blush-r" cx="140" cy="98" rx="11" ry="6.5" fill="#EA8F8D" opacity="0.22"/>
+          <!-- 齊瀏海 -->
+          <path d="M62 72 C64 36 86 24 110 24 C134 24 156 36 158 72 C148 66 138 68 128 60 C120 68 110 68 100 60 C90 68 76 68 62 72 Z" fill="#6F4733" stroke="#2A2421" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- 瞪大盯人眼神＋眉壓低 -->
+          <path d="M80 74 L98 80" stroke="#2A2421" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M140 74 L122 80" stroke="#2A2421" stroke-width="3.4" stroke-linecap="round"/>
+          <circle cx="91" cy="88" r="6.8" fill="#FFFFFF" stroke="#2A2421" stroke-width="2.5"/>
+          <circle cx="91" cy="88" r="3.4" fill="#2A2421"/>
+          <circle cx="129" cy="88" r="6.8" fill="#FFFFFF" stroke="#2A2421" stroke-width="2.5"/>
+          <circle cx="129" cy="88" r="3.4" fill="#2A2421"/>
+          <!-- 扁嘴嫌棄表情 -->
+          <path d="M100 109 Q110 104 120 109" stroke="#2A2421" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <!-- 3. 銀杏彩蛋造型（圍巾＋遞金黃銀杏葉） -->
+        <svg id="xiaochun-ginkgo" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 深色外套 -->
+          <path d="M56 128 Q110 118 164 128 L170 222 L50 222 Z" fill="#3D3633" stroke="#2A2421" stroke-width="3.2"/>
+          <!-- 後髮 -->
+          <path d="M56 76 C52 34 78 18 110 18 C142 18 168 34 164 76 L170 132 L50 132 Z" fill="#6F4733" stroke="#2A2421" stroke-width="3.2"/>
+          <!-- 微笑臉 -->
+          <ellipse cx="110" cy="86" rx="44" ry="40" fill="#FCE0CC" stroke="#2A2421" stroke-width="3"/>
+          <ellipse id="xc-ginkgo-blush-l" cx="81" cy="96" rx="11" ry="6.5" fill="#EA8F8D" opacity="0.48"/>
+          <ellipse id="xc-ginkgo-blush-r" cx="139" cy="96" rx="11" ry="6.5" fill="#EA8F8D" opacity="0.48"/>
+          <!-- 齊瀏海 -->
+          <path d="M64 72 C66 36 88 26 110 26 C132 26 154 36 156 72 C146 66 135 66 126 58 C118 66 108 66 100 58 C88 66 76 66 64 72 Z" fill="#6F4733" stroke="#2A2421" stroke-width="2.6"/>
+          <!-- 溫柔彎眼 -->
+          <path d="M82 86 Q90 79 98 86" stroke="#2A2421" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M122 86 Q130 79 138 86" stroke="#2A2421" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M101 104 Q110 112 119 104" stroke="#2A2421" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <!-- 酒紅咖啡厚圍巾 -->
+          <path d="M56 118 Q110 132 164 118 C170 130 168 150 154 156 Q110 166 66 156 C52 150 50 130 56 118 Z" fill="#5D3739" stroke="#2A2421" stroke-width="3"/>
+          <path d="M122 152 L144 154 L148 198 L124 198 Z" fill="#5D3739" stroke="#2A2421" stroke-width="2.8"/>
+          <!-- 往前遞出金黃銀杏葉 -->
+          <g transform="translate(36,136) rotate(-18)">
+            <path d="M22 46 L26 26" stroke="#8C6220" stroke-width="3" stroke-linecap="round"/>
+            <path d="M26 28 C-4 22 4 -4 26 2 C48 -4 56 22 26 28 Z" fill="#F2C230" stroke="#2A2421" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M26 28 L16 10 M26 28 L26 6 M26 28 L36 10" stroke="#C58B16" stroke-width="1.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="ground-line"></div>
+
+      <!-- 小謙（下方操作視角主角） -->
+      <div id="xiaochien-wrap" class="is-hiding">
+        <svg id="xiaochien-svg" viewBox="0 0 220 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 卡其立領外套 -->
+          <path d="M36 184 C38 134 62 118 110 118 C158 118 182 134 184 184 Z" fill="#DFD2B8" stroke="#2A2421" stroke-width="3.2"/>
+          <!-- 深色條紋內搭 -->
+          <path d="M90 120 L110 156 L130 120 Z" fill="#464A4D" stroke="#2A2421" stroke-width="2.5"/>
+          <path d="M74 120 L92 146 L110 134 L128 146 L146 120" stroke="#2A2421" stroke-width="2.6" fill="#D5C6AA"/>
+          <!-- 臉 -->
+          <ellipse cx="110" cy="84" rx="44" ry="38" fill="#FADBC4" stroke="#2A2421" stroke-width="3"/>
+          <!-- 腮紅 -->
+          <ellipse id="xcn-blush-l" cx="81" cy="96" rx="10" ry="6" fill="#EA8F8D" opacity="0.18"/>
+          <ellipse id="xcn-blush-r" cx="139" cy="96" rx="10" ry="6" fill="#EA8F8D" opacity="0.18"/>
+          <!-- 汗滴（抓包時出現） -->
+          <path id="xcn-sweat" d="M150 62 C156 72 156 80 150 82 C144 80 144 72 150 62 Z" fill="#A5D8F3" stroke="#2A2421" stroke-width="2" opacity="0"/>
+          <!-- 深色厚瀏海短髮 -->
+          <path d="M62 82 C58 34 82 18 112 18 C142 18 164 36 158 82 C150 66 138 64 128 54 C118 68 106 66 94 56 C84 68 74 68 62 82 Z" fill="#2A2421" stroke="#2A2421" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- 圓框眼鏡（抓包歪掉） -->
+          <g id="xcn-glasses">
+            <circle cx="91" cy="86" r="14" fill="rgba(255,255,255,0.45)" stroke="#2A2421" stroke-width="3.2"/>
+            <circle cx="129" cy="86" r="14" fill="rgba(255,255,255,0.45)" stroke="#2A2421" stroke-width="3.2"/>
+            <path d="M105 85 Q110 81 115 85" stroke="#2A2421" stroke-width="3" fill="none"/>
+            <!-- 鏡片反光線 -->
+            <path d="M84 80 L91 87 M122 80 L129 87" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 眼神 -->
+            <circle cx="91" cy="87" r="3.4" fill="#2A2421"/>
+            <circle cx="129" cy="87" r="3.4" fill="#2A2421"/>
+          </g>
+          <!-- 嘴 -->
+          <path id="xcn-mouth-normal" d="M102 108 Q110 112 118 108" stroke="#2A2421" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path id="xcn-mouth-shock" d="M104 109 A6 7 0 1 0 116 109 A6 7 0 1 0 104 109" fill="#C9382E" stroke="#2A2421" stroke-width="2.2" opacity="0"/>
+          <!-- RICOH 相機（按住時舉起來連拍） -->
+          <g id="xcn-camera" transform="translate(76,120)">
+            <rect x="0" y="0" width="68" height="42" rx="7" fill="#232120" stroke="#111" stroke-width="2.6"/>
+            <rect x="46" y="-5" width="14" height="6" rx="2" fill="#46423F" stroke="#111" stroke-width="2"/>
+            <circle cx="34" cy="21" r="14" fill="#3B3836" stroke="#111" stroke-width="2.2"/>
+            <circle cx="34" cy="21" r="8" fill="#18232E" stroke="#6E7880" stroke-width="1.8"/>
+            <circle cx="31" cy="18" r="2.2" fill="#89C4E1"/>
+            <circle id="xcn-led" cx="11" cy="10" r="3.2" fill="#555"/>
+            <text x="12" y="36" font-family="monospace" font-size="6.5" fill="#CFC8C0" font-weight="800">RICOH</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div id="whisper-pop"></div>
+    <div id="play-hint">按住連拍 · 放開裝沒事</div>
+
+    <!-- 僅在「真的被抓包」才顯示的紅色邊框＋裂痕＋團扇暴擊＋印章 -->
+    <div id="caught-vignette"></div>
+    <svg id="crack-overlay" viewBox="0 0 400 760" preserveAspectRatio="none">
+      <g stroke="#FFFFFF" stroke-width="2.5" fill="none" opacity="0.9">
+        <path d="M200 330 L120 180 L60 110 M200 330 L310 210 L380 120 M200 330 L90 420 L18 520 M200 330 L300 450 L375 600 M200 330 L195 140 M200 330 L215 560"/>
+        <path d="M160 255 L245 268 L252 385 L155 375 Z" stroke-width="1.6"/>
+        <path d="M120 180 L195 190 L280 230" stroke-width="1.4"/>
+      </g>
+    </svg>
+    <svg id="fan-slam" viewBox="0 0 200 200" fill="none">
+      <rect x="92" y="138" width="16" height="58" rx="6" fill="#D7AA63" stroke="#2A2421" stroke-width="5"/>
+      <circle cx="100" cy="82" r="72" fill="#CBE1E8" stroke="#2A2421" stroke-width="6"/>
+      <circle cx="100" cy="82" r="46" fill="#F9DFD4" stroke="#C9382E" stroke-width="4"/>
+      <text x="100" y="96" text-anchor="middle" font-size="44" font-weight="900" fill="#C9382E" font-family="serif">啪！</text>
+    </svg>
+    <div id="stamp-caught">痴漢は犯罪です！</div>
+    <div id="reverse-banner">
+      <div style="font-family:var(--font-serif);font-size:24px;font-weight:900;color:var(--red);">換我存證了！</div>
+      <div style="font-size:12px;font-weight:800;margin-top:2px;">小峮搶走 RICOH 反拍黑歷史</div>
+    </div>
+  </div>
+
+  <!-- 首頁（極簡 3 元素） -->
+  <div id="screen-home">
+    <div class="home-kicker">RICOH · 群組偷拍實測</div>
+    <h1 class="home-title">我們真的<br>只是朋友！</h1>
+
+    <div class="home-duo">
+      <svg viewBox="0 0 290 190" width="290" height="190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 左：小謙偷舉相機 -->
+        <g transform="translate(8,22)">
+          <path d="M22 152 C24 108 44 96 80 96 C116 96 134 108 136 152 Z" fill="#DFD2B8" stroke="#2A2421" stroke-width="3"/>
+          <ellipse cx="80" cy="68" rx="36" ry="32" fill="#FADBC4" stroke="#2A2421" stroke-width="3"/>
+          <path d="M40 66 C38 26 58 14 82 14 C106 14 124 28 120 66 C110 52 94 52 82 44 C70 54 54 54 40 66 Z" fill="#2A2421"/>
+          <circle cx="66" cy="69" r="11" fill="rgba(255,255,255,0.5)" stroke="#2A2421" stroke-width="2.6"/>
+          <circle cx="94" cy="69" r="11" fill="rgba(255,255,255,0.5)" stroke="#2A2421" stroke-width="2.6"/>
+          <path d="M77 68 Q80 65 83 68" stroke="#2A2421" stroke-width="2.4" fill="none"/>
+          <circle cx="68" cy="70" r="2.8" fill="#2A2421"/>
+          <circle cx="96" cy="70" r="2.8" fill="#2A2421"/>
+          <rect x="48" y="102" width="60" height="36" rx="6" fill="#232120" stroke="#111" stroke-width="2.4"/>
+          <circle cx="78" cy="120" r="11" fill="#3B3836" stroke="#111" stroke-width="2"/>
+          <circle cx="78" cy="120" r="5" fill="#18232E"/>
+          <circle cx="58" cy="111" r="2.8" fill="#DF4B3F"/>
+          <!-- 手繪感小紅愛心 -->
+          <path d="M126 52 C122 44 134 38 136 47 C138 38 150 44 146 52 C142 58 136 62 136 62 C136 62 130 58 126 52 Z" fill="none" stroke="#C9382E" stroke-width="2.8" stroke-linejoin="round"/>
+        </g>
+        <!-- 右：小峮背對拿團扇與飲料 -->
+        <g transform="translate(150,10)">
+          <path d="M36 138 L100 138 L112 168 L24 168 Z" fill="#6F747A" stroke="#2A2421" stroke-width="2.8"/>
+          <path d="M32 88 Q68 78 104 88 L108 140 L28 140 Z" fill="#2A2421" stroke="#2A2421" stroke-width="2.8"/>
+          <rect x="100" y="96" width="18" height="30" rx="5" fill="#F2E2A2" stroke="#2A2421" stroke-width="2.2" transform="rotate(14 108 110)"/>
+          <circle cx="14" cy="96" r="19" fill="#CBE1E8" stroke="#2A2421" stroke-width="2.4"/>
+          <path d="M26 58 C24 24 44 12 68 12 C92 12 112 24 110 58 L116 116 Q68 124 20 116 Z" fill="#6F4733" stroke="#2A2421" stroke-width="2.8"/>
+        </g>
+        <!-- 角落小銀杏 -->
+        <g transform="translate(248,14) rotate(18)">
+          <path d="M12 28 L14 16" stroke="#8C6220" stroke-width="2"/>
+          <path d="M14 18 C-4 14 2 -4 14 2 C26 -4 32 14 14 18 Z" fill="#F2C230" stroke="#2A2421" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+
+    <button id="btn-start" class="btn-primary" type="button">開始偷拍</button>
+    <div class="home-hint">按住連拍 · 放開裝沒事</div>
+
+    <div class="home-links">
+      <button id="btn-home-rank" class="btn-link" type="button">群組排行榜</button>
+      <button id="btn-home-collection" class="btn-link" type="button">靈籤圖鑑 (<span id="home-col-num">0</span>/12)</button>
+    </div>
+  </div>
+
+  <!-- 結算畫面 -->
+  <div id="screen-result" class="hidden">
+    <div class="ricoh-shell">
+      <div class="ricoh-top">
+        <span class="ricoh-brand">RICOH GR-EV</span>
+        <span class="ricoh-rec">● CAPTURED</span>
+      </div>
+      <div class="ricoh-lcd">
+        <div id="res-ricoh-scene"></div>
+        <div class="ricoh-meta-tl" id="res-ricoh-time">13:38</div>
+        <div class="ricoh-stamp-mini" id="res-ricoh-stamp">案發現場</div>
+        <div class="ricoh-meta-br" id="res-ricoh-count">連拍第 0 張</div>
+      </div>
+    </div>
+
+    <div class="res-score-row">
+      <div>
+        <span class="res-big" id="res-count">0</span>
+        <span class="res-unit">張偷拍證物</span>
+      </div>
+      <span class="res-badge" id="res-best-badge">個人最佳 0</span>
+    </div>
+
+    <div class="excuse-box">
+      <span>嘴硬藉口：</span><span id="res-excuse" style="color:var(--ink);font-weight:700;"></span>
+    </div>
+
+    <div class="chat-card">
+      <div class="chat-head">
+        <span>群組即時現場（38）</span>
+        <span style="color:var(--red);">已截圖存證</span>
+      </div>
+      <div id="res-chat"></div>
+    </div>
+
+    <div id="res-omikuji-wrap"></div>
+
+    <div class="submit-card">
+      <div class="overtake-note" id="res-overtake">輸入暱稱登錄群組排行榜（同暱稱只留最高張數）</div>
+      <div class="submit-row">
+        <input id="inp-nick" type="text" maxlength="12" placeholder="輸入你的暱稱">
+        <button id="btn-submit-score" class="btn-sub" type="button">登錄</button>
+      </div>
+      <div id="submit-msg"></div>
+    </div>
+
+    <button id="btn-replay" class="btn-primary btn-replay-full" type="button">不服再拍一局</button>
+
+    <div class="action-stack">
+      <button id="btn-share-card" class="btn-outline" type="button">生成 9:16 籤卡</button>
+      <button id="btn-res-rank" class="btn-outline" type="button">看即時排行</button>
+      <button id="btn-res-collection" class="btn-outline" type="button">靈籤圖鑑</button>
+      <button id="btn-res-home" class="btn-outline" type="button">回首頁</button>
+    </div>
+  </div>
+
+  <!-- 排行榜 Modal -->
+  <div id="modal-rank" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">群組偷拍排行榜</h2>
+        <button id="btn-close-rank" class="icon-btn" type="button" style="width:32px;height:32px;font-size:14px;">✕</button>
+      </div>
+      <div id="rank-status" style="font-size:11px;color:var(--ink-soft);margin-bottom:8px;font-weight:700;"></div>
+      <div id="rank-list"></div>
+      <button id="btn-refresh-rank" class="btn-outline" type="button" style="width:100%;margin-top:12px;">重新整理</button>
+    </div>
+  </div>
+
+  <!-- 12 張靈籤圖鑑 Modal -->
+  <div id="modal-collection" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">恋みくじ 圖鑑 (<span id="col-count">0</span>/12)</h2>
+        <button id="btn-close-col" class="icon-btn" type="button" style="width:32px;height:32px;font-size:14px;">✕</button>
+      </div>
+      <div id="col-grid" class="col-grid"></div>
+    </div>
+  </div>
+
+  <!-- 9:16 限動分享卡 Modal -->
+  <div id="modal-share" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">長按圖片即可儲存</h2>
+        <button id="btn-close-share" class="icon-btn" type="button" style="width:32px;height:32px;font-size:14px;">✕</button>
+      </div>
+      <img id="share-preview-img" alt="限動分享籤卡預覽">
+      <div class="action-stack" style="margin-bottom:0;">
+        <button id="btn-copy-text" class="btn-outline" type="button">複製群組戰績</button>
+        <a id="btn-download-card" class="btn-outline" download="just-friends-omikuji.png" style="text-align:center;text-decoration:none;display:block;">下載圖片</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="copy-toast">已複製戰績！</div>
+</div>
+
+<script>
+(() => {
+  /* =========================================================
+   * 設定區：貼上 Google Apps Script Web App 網址即可啟用即時排行榜
+   * （留空時自動使用本機排行榜，不影響遊戲體驗）
+   * ========================================================= */
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDBViG4vX_8PXlNvezk4P5xCB1UO1t810sUCTSQzbVLlc3R67ktyyw9V8iKHmBG8Hv/exec";
+
+  const STORE_BEST = "jf_ricoh_best_v2";
+  const STORE_COL = "jf_ricoh_col_v2";
+  const STORE_NICK = "jf_ricoh_nick_v2";
+  const STORE_MUTE = "jf_ricoh_mute_v2";
+  const STORE_LOCAL_RANK = "jf_ricoh_local_rank_v2";
+  const STORE_STREAK_FAIL = "jf_ricoh_quick_fail_v2";
+
+  /* 12 張可收集「恋みくじ」靈籤（含原照片第九番・吉梗與四個內梗） */
+  const OMIKUJI_LIST = [
+    {
+      id: 1, num: "第一番", luck: "末吉", tag: "手滑初犯",
+      minCount: 0, maxCount: 6,
+      poem: ["快門剛響", "就被瞪穿", "各玩各的", "演都沒演"],
+      text: "才按沒幾張就被發現，技術跟演技一樣生疏。建議先練習推眼鏡裝路人再戰。",
+      g1: ["嘴硬程度", "12%"], g2: ["偷拍技術", "剛買相機"],
+      g3: ["推薦藉口", "誤觸連拍"], g4: ["忌", "眼神亂飄"]
+    },
+    {
+      id: 2, num: "第二番", luck: "小吉", tag: "風紀關注",
+      minCount: 0, maxCount: 12,
+      poem: ["團扇一響", "眼鏡歪斜", "純粹試鏡", "沒人相信"],
+      text: "雖然嘴上喊著痴漢は犯罪です，手卻老實地壓著快門不放。群組已在幫你們做紀錄。",
+      g1: ["裝不熟度", "48%"], g2: ["風險等級", "黃牌警告"],
+      g3: ["宜", "改拍路燈"], g4: ["忌", "繼續狡辯"]
+    },
+    {
+      id: 3, num: "第三番", luck: "凶", tag: "當場處刑",
+      minCount: 0, maxCount: 15,
+      poem: ["一轉頭間", "無所遁形", "電燈泡號", "正式發車"],
+      text: "本次偷拍被判定為毫無殺傷力的送頭行為，小峮連飲料都還沒喝完就成功攔截。",
+      g1: ["存活時長", "眨眼瞬間"], g2: ["群組評語", "太嫩了吧"],
+      g3: ["宜", "多喝溫水"], g4: ["忌", "開閃光燈"]
+    },
+    {
+      id: 4, num: "第四番", luck: "中吉", tag: "裝不熟籤",
+      minCount: 8, maxCount: 30,
+      poem: ["銀杏飄過", "裝作路人", "硬說不熟", "耳朵已紅"],
+      text: "明明聊到半夜，被抓包卻還說「我沒認識的姐姐」。月老在雲端翻了一個巨大的白眼。",
+      g1: ["嘴硬程度", "78%"], g2: ["裝不熟值", "破表"],
+      g3: ["宜", "乖乖請喝"], g4: ["忌", "喊人家姐姐"]
+    },
+    {
+      id: 5, num: "第五番", luck: "吉", tag: "純友誼？",
+      minCount: 12, maxCount: 35,
+      poem: ["快門聲響", "心跳加速", "越急澄清", "越像曖昧"],
+      text: "連拍聲喀嚓喀嚓太密集，解釋起來反而聽起來色色的。建議不要越描越黑。",
+      g1: ["心跳速度", "132 bpm"], g2: ["曖昧濃度", "64%"],
+      g3: ["宜", "保持沉默"], g4: ["忌", "補兩句解釋"]
+    },
+    {
+      id: 6, num: "第六番", luck: "中吉", tag: "各玩各的",
+      minCount: 16, maxCount: 44,
+      poem: ["說好分開", "各自散步", "鏡頭裡頭", "全都是妳"],
+      text: "表面上各玩各的，相簿裡卻只拍了同一個人。這份純友誼的含金量讓大家很懷疑。",
+      g1: ["各玩各的", "0% 成立"], g2: ["空間佔用", "4.8 GB"],
+      g3: ["宜", "承認順手"], g4: ["忌", "說只是風景"]
+    },
+    {
+      id: 7, num: "第七番", luck: "吉", tag: "偷喝證人",
+      minCount: 20, maxCount: 52,
+      poem: ["玻璃瓶響", "團扇輕搖", "眼神飄忽", "早有預謀"],
+      text: "趁著人家喝飲料連拍幾十張，卻忘了快門聲比群組起鬨還要大聲。",
+      g1: ["隱匿技巧", "勉強及格"], g2: ["嫌疑指數", "81%"],
+      g3: ["宜", "分她一杯"], g4: ["忌", "偷笑出聲"]
+    },
+    {
+      id: 8, num: "第八番", luck: "中吉", tag: "銀杏見證",
+      minCount: 24, maxCount: 59,
+      poem: ["金黃葉落", "暖陽斜照", "假裝拍景", "對焦全歪"],
+      text: "銀杏其實是「隱性」的諧音吧？把葉子當掩護偷拍成功那麼多張，確實有點本事。",
+      g1: ["銀杏浪漫", "90%"], g2: ["對焦目標", "只有小峮"],
+      g3: ["宜", "多去秋遊"], g4: ["忌", "嘴上嫌棄"]
+    },
+    {
+      id: 9, num: "第九番", luck: "吉", tag: "神明警告籤",
+      minCount: 10, maxCount: 999, specialNine: true,
+      poem: ["神明賜下", "這段緣分", "一刻別忘", "別再裝熟"],
+      text: "兩人的相遇是神明硬塞的。再喊「各玩各的」、「我沒認識的姐姐」，猶豫不決又裝只是朋友，小心被群組公審到人生破滅喔！",
+      g1: ["嘴硬程度", "96%"], g2: ["裝不熟指數", "已破防"],
+      g3: ["宜", "直接承認"], g4: ["忌", "越描越黑"]
+    },
+    {
+      id: 10, num: "第十番", luck: "大吉", tag: "潛行大師",
+      minCount: 35, maxCount: 999,
+      poem: ["收放自如", "眼鏡閃光", "月老加班", "紅線打結"],
+      text: "收相機的速度比承認喜歡還快十倍！你已經完美掌握曖昧拉扯，只差一句正面直球。",
+      g1: ["反射神經", "SS 級"], g2: ["曖昧濃度", "88%"],
+      g3: ["宜", "約吃晚餐"], g4: ["忌", "已讀不回"]
+    },
+    {
+      id: 11, num: "第十一番", luck: "大吉", tag: "反拍彩蛋",
+      minCount: 0, maxCount: 999, specialReverse: true,
+      poem: ["螳螂捕蟬", "團扇在後", "反手存證", "誰也別逃"],
+      text: "以為自己才是偷拍大師？結果相機被一把搶走反拍黑歷史。這張已經被設為群組封面。",
+      g1: ["反殺率", "100%"], g2: ["社死程度", "極高"],
+      g3: ["宜", "乖乖投降"], g4: ["忌", "討回相機"]
+    },
+    {
+      id: 12, num: "第十二番", luck: "大吉", tag: "官宣終極籤",
+      minCount: 60, maxCount: 999, specialConfession: true,
+      poem: ["六十張滿", "臉紅如霞", "不再嘴硬", "終於一起"],
+      text: "超過 60 張相簿塞爆，連兩邊耳朵都紅成番茄，小峮這次嘴上沒說什麼，心裡早就答應了。快丟群組官宣吧！",
+      g1: ["官宣指數", "100%"], g2: ["群組反應", "早就猜到"],
+      g3: ["宜", "直接牽手"], g4: ["忌", "再說只是朋友"]
+    }
+  ];
+
+  const EXCUSES = [
+    "我⋯我只是在拍後面的銀杏啦！（但對焦框裡只有小峮）",
+    "後面有位我沒認識的姐姐，不小心一起入鏡了！",
+    "連拍快門自己卡住了，聽起來色色的但我們純友誼！",
+    "不是說好各玩各的嗎？我是怕走丟才定位拍一下。",
+    "新買的 RICOH 測光怪怪的，我對著臉多測了幾張。",
+    "群組規定要回報狀況，這只是例行公務！",
+    "手滑！真的只是按太快手滑！"
+  ];
+
+  const RELEASE_WHISPERS = [
+    "喘這麼大聲⋯聽起來色色的",
+    "目前狀態：各玩各的（並沒有）",
+    "好險！差點變痴漢は犯罪です",
+    "我沒認識的姐姐（眼神飄移）",
+    "假裝看地板，其實耳朵超紅",
+    "手比承認喜歡還快收回去了"
+  ];
+
+  /* 簡易 Web Audio 音效合成（零外部檔案） */
+  const SFX = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem(STORE_MUTE) === "1";
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function shutter() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const buf = c.createBuffer(1, c.sampleRate * 0.045, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.01));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buf;
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 1400;
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.045);
+      noise.connect(hp).connect(gain).connect(c.destination);
+      noise.start(now);
+
+      const osc = c.createOscillator();
+      const g2 = c.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.03);
+      g2.gain.setValueAtTime(0.16, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.connect(g2).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    /* 正常轉頭音效：清脆木魚／衣料轉身感，絕不使用警鈴聲 */
+    function turn() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.075);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function safeBack() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    }
+
+    function ginkgoChime() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      [587.33, 880, 1174.66].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.09, now + idx * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.35);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now + idx * 0.06);
+        osc.stop(now + idx * 0.06 + 0.38);
+      });
+    }
+
+    /* 真的被抓包才響：團扇暴擊＋短警鈴 */
+    function caught(isReverse) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      if (isReverse) {
+        shutter();
+        setTimeout(() => ginkgoChime(), 120);
+        return;
+      }
+      const buf = c.createBuffer(1, c.sampleRate * 0.14, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.03));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buf;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.4, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      noise.connect(g).connect(c.destination);
+      noise.start(now);
+
+      [960, 740, 960].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g2 = c.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        g2.gain.setValueAtTime(0.08, now + 0.09 + idx * 0.1);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.09 + idx * 0.1 + 0.08);
+        osc.connect(g2).connect(c.destination);
+        osc.start(now + 0.09 + idx * 0.1);
+        osc.stop(now + 0.09 + idx * 0.1 + 0.09);
+      });
+    }
+
+    return {
+      isMuted: () => muted,
+      toggle() {
+        muted = !muted;
+        localStorage.setItem(STORE_MUTE, muted ? "1" : "0");
+        return muted;
+      },
+      unlock: ensure,
+      shutter,
+      turn,
+      safeBack,
+      ginkgoChime,
+      caught
+    };
+  })();
+
+  /* DOM 參照 */
+  const $ = (id) => document.getElementById(id);
+  const elStage = $("stage");
+  const elHome = $("screen-home");
+  const elResult = $("screen-result");
+  const elHud = $("hud");
+  const elHudCount = $("hud-count");
+  const elHudMode = $("hud-mode");
+  const elXCWrap = $("xiaochun-wrap");
+  const elXCBack = $("xiaochun-back");
+  const elXCNWrap = $("xiaochien-wrap");
+  const elXCNLed = $("xcn-led");
+  const elXCNGlasses = $("xcn-glasses");
+  const elXCNSweat = $("xcn-sweat");
+  const elXCNMouthNorm = $("xcn-mouth-normal");
+  const elXCNMouthShock = $("xcn-mouth-shock");
+  const elWatchTag = $("watch-tag");
+  const elShutterPulse = $("shutter-pulse");
+  const elShotThumbs = $("shot-thumbs");
+  const elWhisper = $("whisper-pop");
+  const elPlayHint = $("play-hint");
+  const elGinkgoLayer = $("ginkgo-layer");
+  const elHeartLayer = $("heart-layer");
+  const elCrack = $("crack-overlay");
+  const elFanSlam = $("fan-slam");
+  const elStampCaught = $("stamp-caught");
+  const elReverseBanner = $("reverse-banner");
+  const elMuteGlobal = $("btn-mute-global");
+
+  /* 狀態變數 */
+  let gameState = "HOME"; // HOME | PLAYING | CAUGHT_ANIM | RESULT
+  let pose = "BACK";      // BACK | FRONT | GINKGO
+  let isHolding = false;
+  let activePointerId = null;
+
+  let photoCount = 0;
+  let bestCount = Number(localStorage.getItem(STORE_BEST) || 0);
+  let collected = JSON.parse(localStorage.getItem(STORE_COL) || "[]");
+  let quickFailStreak = Number(localStorage.getItem(STORE_STREAK_FAIL) || 0);
+
+  let roundStartMs = 0;
+  let stateTimer = 0;
+  let graceLeft = 0;
+  let lastShotMs = 0;
+  let lastGinkgoMs = 0;
+  let sipTimer = 0;
+  let leafSpawnAcc = 0;
+  let heartSpawnAcc = 0;
+  let whisperTimer = 0;
+  let escapedCurrentWatch = false;
+  let rapidDoubleCheck = false;
+
+  let lastResult = null;
+  let cachedBoard = [];
+  let rafId = null;
+  let lastFrameMs = 0;
+
+  function updateMuteIcon() {
+    elMuteGlobal.textContent = SFX.isMuted() ? "🔇" : "🔊";
+  }
+
+  function updateColBadge() {
+    const n = collected.length;
+    $("home-col-num").textContent = n;
+    $("col-count").textContent = n;
+  }
+
+  function rand(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function setPose(nextPose) {
+    pose = nextPose;
+    elXCWrap.classList.remove("pose-back", "pose-front", "pose-ginkgo");
+    elStage.classList.remove("state-ginkgo", "state-watching");
+    elHudMode.classList.remove("mode-ginkgo", "mode-watch", "mode-hold");
+    elWatchTag.classList.remove("warn-hold");
+
+    if (nextPose === "BACK") {
+      elXCWrap.classList.add("pose-back");
+      elHudMode.textContent = isHolding ? "連拍中" : "背對中";
+      if (isHolding) elHudMode.classList.add("mode-hold");
+    } else if (nextPose === "GINKGO") {
+      elXCWrap.classList.add("pose-ginkgo");
+      elStage.classList.add("state-ginkgo");
+      elHudMode.textContent = "銀杏 ×2";
+      elHudMode.classList.add("mode-ginkgo");
+    } else if (nextPose === "FRONT") {
+      elXCWrap.classList.add("pose-front");
+      elStage.classList.add("state-watching");
+      elHudMode.textContent = "看過來了";
+      elHudMode.classList.add("mode-watch");
+      elWatchTag.textContent = isHolding ? "快放開！" : "盯——";
+      if (isHolding) elWatchTag.classList.add("warn-hold");
+    }
+  }
+
+  function updateBlush(count) {
+    const ratio = Math.min(1, count / 60);
+    const backOpa = ratio > 0.2 ? (ratio - 0.2) * 0.9 : 0;
+    const frontOpa = 0.2 + ratio * 0.72;
+    $("xc-back-blush-l").setAttribute("opacity", backOpa.toFixed(2));
+    $("xc-back-blush-r").setAttribute("opacity", backOpa.toFixed(2));
+    $("xc-front-blush-l").setAttribute("opacity", frontOpa.toFixed(2));
+    $("xc-front-blush-r").setAttribute("opacity", frontOpa.toFixed(2));
+    $("xcn-blush-l").setAttribute("opacity", (0.14 + ratio * 0.65).toFixed(2));
+    $("xcn-blush-r").setAttribute("opacity", (0.14 + ratio * 0.65).toFixed(2));
+    $("xc-ginkgo-blush-l").setAttribute("opacity", (0.42 + ratio * 0.5).toFixed(2));
+    $("xc-ginkgo-blush-r").setAttribute("opacity", (0.42 + ratio * 0.5).toFixed(2));
+  }
+
+  function showWhisper(text) {
+    elWhisper.textContent = text;
+    elWhisper.classList.add("show");
+    whisperTimer = 1.45;
+  }
+
+  function spawnLeaf() {
+    const el = document.createElement("div");
+    el.className = "falling-leaf";
+    el.style.left = rand(4, 92) + "%";
+    el.style.setProperty("--sway", rand(-48, 48) + "px");
+    el.style.animationDuration = rand(2.6, 4.2) + "s";
+    el.innerHTML = `<svg viewBox="0 0 32 32" fill="none"><path d="M15 29 L16 17" stroke="#8C6220" stroke-width="2"/><path d="M16 18 C2 15 6 2 16 6 C26 2 30 15 16 18 Z" fill="#F2C230" stroke="#2A2421" stroke-width="1.8"/></svg>`;
+    elGinkgoLayer.appendChild(el);
+    setTimeout(() => el.remove(), 4400);
+  }
+
+  function spawnFloatingHeart() {
+    const el = document.createElement("div");
+    el.className = "float-heart";
+    el.textContent = "♡";
+    el.style.left = rand(24, 76) + "%";
+    el.style.setProperty("--hx", rand(-32, 32) + "px");
+    elHeartLayer.appendChild(el);
+    setTimeout(() => el.remove(), 2300);
+  }
+
+  function pushThumb(num) {
+    const el = document.createElement("div");
+    el.className = "mini-thumb";
+    el.textContent = `#${String(num).padStart(2, "0")}`;
+    el.style.left = rand(0, 26) + "px";
+    el.style.top = rand(0, 22) + "px";
+    el.style.transform = `rotate(${rand(-14, 14).toFixed(1)}deg)`;
+    elShotThumbs.appendChild(el);
+    while (elShotThumbs.children.length > 5) {
+      elShotThumbs.firstChild.remove();
+    }
+  }
+
+  function triggerShot() {
+    const now = performance.now();
+    if (now - lastShotMs < 145) return;
+    lastShotMs = now;
+
+    const add = pose === "GINKGO" ? 2 : 1;
+    photoCount += add;
+    elHudCount.textContent = photoCount;
+    updateBlush(photoCount);
+    pushThumb(photoCount);
+
+    elShutterPulse.classList.remove("flash");
+    void elShutterPulse.offsetWidth;
+    elShutterPulse.classList.add("flash");
+    elXCNLed.setAttribute("fill", pose === "GINKGO" ? "#F2C230" : "#DF4B3F");
+    setTimeout(() => elXCNLed.setAttribute("fill", "#555"), 85);
+
+    SFX.shutter();
+    // 玩家學會操作後收起底部提示，避免一直擋住小謙的相機
+    if (photoCount >= 3) elPlayHint.style.display = "none";
+
+    if (photoCount === 20 || photoCount === 40) {
+      showWhisper(photoCount === 20 ? "快門太密⋯聽起來色色的" : "說好各玩各的呢？");
+    }
+  }
+
+  function updateHoldVisual() {
+    if (isHolding && (pose === "BACK" || pose === "GINKGO")) {
+      elXCNWrap.classList.add("is-shooting");
+      elXCNWrap.classList.remove("is-hiding");
+      elHudMode.classList.add("mode-hold");
+      if (pose === "BACK") elHudMode.textContent = "連拍中";
+    } else {
+      elXCNWrap.classList.remove("is-shooting");
+      elXCNWrap.classList.add("is-hiding");
+      elHudMode.classList.remove("mode-hold");
+      if (pose === "BACK") elHudMode.textContent = "背對中";
+    }
+
+    if (pose === "FRONT") {
+      elWatchTag.textContent = isHolding ? "快放開！" : "盯——";
+      elWatchTag.classList.toggle("warn-hold", isHolding);
+    }
+  }
+
+  function resetCaughtVisuals() {
+    elStage.classList.remove("state-caught");
+    elCrack.classList.remove("show-crack");
+    elFanSlam.classList.remove("play-slam");
+    elStampCaught.classList.remove("play-stamp");
+    elReverseBanner.classList.remove("show");
+    elXCNGlasses.setAttribute("transform", "");
+    elXCNSweat.setAttribute("opacity", "0");
+    elXCNMouthNorm.setAttribute("opacity", "1");
+    elXCNMouthShock.setAttribute("opacity", "0");
+  }
+
+  function startGame() {
+    SFX.unlock();
+    gameState = "PLAYING";
+    isHolding = false;
+    activePointerId = null;
+    photoCount = 0;
+    roundStartMs = performance.now();
+    lastGinkgoMs = roundStartMs;
+    lastShotMs = 0;
+    graceLeft = 0;
+    whisperTimer = 0;
+    escapedCurrentWatch = false;
+    rapidDoubleCheck = false;
+
+    elHudCount.textContent = "0";
+    elShotThumbs.innerHTML = "";
+    elGinkgoLayer.innerHTML = "";
+    elHeartLayer.innerHTML = "";
+    elWhisper.classList.remove("show");
+    elPlayHint.style.display = "block";
+    resetCaughtVisuals();
+    updateBlush(0);
+
+    elHome.classList.add("hidden");
+    elResult.classList.add("hidden");
+    elHud.classList.remove("hidden");
+    elStage.classList.add("state-playing");
+
+    // 開場保證一段安全期讓玩家先拍出爽感
+    setPose("BACK");
+    updateHoldVisual();
+    stateTimer = rand(1.75, 2.9);
+    sipTimer = rand(1.1, 2.2);
+
+    lastFrameMs = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function enterFrontTurn() {
+    // 沒有預備表情，直接硬切正面
+    setPose("FRONT");
+    SFX.turn();
+    escapedCurrentWatch = false;
+
+    // 寬限窗隨張數略微收緊，但維持公平反射距離
+    const tight = Math.min(0.11, photoCount * 0.0014);
+    graceLeft = Math.max(0.22, 0.34 - tight);
+    stateTimer = rand(0.68, 1.32);
+    updateHoldVisual();
+  }
+
+  function enterBackTurn() {
+    setPose("BACK");
+    SFX.safeBack();
+    const speedFactor = Math.min(0.9, photoCount * 0.012);
+    if (rapidDoubleCheck) {
+      rapidDoubleCheck = false;
+      stateTimer = rand(0.56, 0.92);
+    } else {
+      stateTimer = rand(Math.max(0.85, 1.45 - speedFactor), Math.max(1.55, 3.05 - speedFactor));
+      // 24% 機率下次轉回後快速回馬槍
+      if (Math.random() < 0.24) rapidDoubleCheck = true;
+    }
+    sipTimer = rand(0.7, 1.8);
+    updateHoldVisual();
+  }
+
+  function enterGinkgoMode() {
+    setPose("GINKGO");
+    SFX.ginkgoChime();
+    lastGinkgoMs = performance.now();
+    stateTimer = rand(4.3, 5.2);
+    leafSpawnAcc = 0;
+    showWhisper("銀杏時間！安全狂拍 ×2");
+    updateHoldVisual();
+  }
+
+  function gameLoop(now) {
+    if (gameState !== "PLAYING") return;
+    const dt = Math.min((now - lastFrameMs) / 1000, 0.08);
+    lastFrameMs = now;
+
+    if (whisperTimer > 0) {
+      whisperTimer -= dt;
+      if (whisperTimer <= 0) elWhisper.classList.remove("show");
+    }
+
+    // 超過 60 張後只做不擋畫面的淡心點綴，不中斷節奏
+    if (photoCount >= 60) {
+      heartSpawnAcc += dt;
+      if (heartSpawnAcc > 0.62) {
+        heartSpawnAcc = 0;
+        spawnFloatingHeart();
+      }
+    }
+
+    if (pose === "BACK") {
+      // 小幅無害喝飲料動作假動作（維持背影，不會誤導為輸）
+      sipTimer -= dt;
+      if (sipTimer <= 0) {
+        sipTimer = rand(1.6, 2.8);
+        elXCBack.classList.remove("sipping");
+        void elXCBack.offsetWidth;
+        elXCBack.classList.add("sipping");
+      }
+
+      if (isHolding) triggerShot();
+
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        const elapsedSinceGinkgo = (now - lastGinkgoMs) / 1000;
+        const canGinkgo = elapsedSinceGinkgo > 16 && photoCount >= 8;
+        if (canGinkgo && Math.random() < 0.28) {
+          enterGinkgoMode();
+        } else {
+          enterFrontTurn();
+        }
+      }
+    } else if (pose === "GINKGO") {
+      leafSpawnAcc += dt;
+      if (leafSpawnAcc > 0.26) {
+        leafSpawnAcc = 0;
+        spawnLeaf();
+      }
+      if (isHolding) triggerShot();
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        enterBackTurn();
+      }
+    } else if (pose === "FRONT") {
+      if (graceLeft > 0) {
+        graceLeft -= dt;
+        if (graceLeft <= 0 && isHolding) {
+          triggerCaught();
+          return;
+        }
+      } else {
+        if (isHolding) {
+          triggerCaught();
+          return;
+        }
+      }
+
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        enterBackTurn();
+      }
+    }
+
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function triggerCaught() {
+    gameState = "CAUGHT_ANIM";
+    const durationMs = Math.max(500, Math.round(performance.now() - roundStartMs));
+    isHolding = false;
+    activePointerId = null;
+    if (rafId) cancelAnimationFrame(rafId);
+
+    elPlayHint.style.display = "none";
+    elHud.classList.add("hidden");
+    elWhisper.classList.remove("show");
+
+    if (photoCount < 10) {
+      quickFailStreak += 1;
+    } else {
+      quickFailStreak = 0;
+    }
+    localStorage.setItem(STORE_STREAK_FAIL, String(quickFailStreak));
+
+    // 觸發搶相機反拍彩蛋（連 3 局速敗，或高張數 28% 機率）
+    const isReverse = (quickFailStreak >= 3) || (photoCount >= 50 && Math.random() < 0.28);
+    if (quickFailStreak >= 3) {
+      quickFailStreak = 0;
+      localStorage.setItem(STORE_STREAK_FAIL, "0");
+    }
+
+    // 僅在此時啟動紅框、裂痕與團扇暴擊
+    elStage.classList.add("state-caught");
+    elXCNWrap.classList.remove("is-shooting");
+    elXCNGlasses.setAttribute("transform", "rotate(-9 110 86) translate(0, 6)");
+    elXCNSweat.setAttribute("opacity", "1");
+    elXCNMouthNorm.setAttribute("opacity", "0");
+    elXCNMouthShock.setAttribute("opacity", "1");
+
+    SFX.caught(isReverse);
+
+    if (isReverse) {
+      elReverseBanner.classList.add("show");
+    } else {
+      elCrack.classList.add("show-crack");
+      elFanSlam.classList.add("play-slam");
+      elStampCaught.classList.add("play-stamp");
+    }
+
+    // 更新個人紀錄與抽取靈籤
+    const isNewBest = photoCount > bestCount;
+    if (isNewBest) {
+      bestCount = photoCount;
+      localStorage.setItem(STORE_BEST, String(bestCount));
+    }
+
+    const fortune = pickFortune(photoCount, isReverse);
+    if (!collected.includes(fortune.id)) {
+      collected.push(fortune.id);
+      collected.sort((a, b) => a - b);
+      localStorage.setItem(STORE_COL, JSON.stringify(collected));
+      updateColBadge();
+    }
+
+    const excuse = EXCUSES[Math.floor(Math.random() * EXCUSES.length)];
+    const nowTime = new Date();
+    const timeStr = `${String(nowTime.getHours()).padStart(2, "0")}:${String(nowTime.getMinutes()).padStart(2, "0")}`;
+
+    lastResult = {
+      count: photoCount,
+      durationMs,
+      isNewBest,
+      isReverse,
+      fortune,
+      excuse,
+      timeStr,
+      chat: buildChatLog(photoCount, isReverse)
+    };
+
+    setTimeout(() => showResultScreen(), 1320);
+  }
+
+  function pickFortune(count, isReverse) {
+    if (isReverse) return OMIKUJI_LIST.find((x) => x.specialReverse);
+    if (count >= 60) return OMIKUJI_LIST.find((x) => x.specialConfession);
+    if (count >= 10 && Math.random() < 0.22) {
+      return OMIKUJI_LIST.find((x) => x.specialNine);
+    }
+    const pool = OMIKUJI_LIST.filter(
+      (x) => !x.specialReverse && !x.specialConfession && count >= x.minCount && count <= x.maxCount
+    );
+    if (!pool.length) return OMIKUJI_LIST[0];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function buildChatLog(count, isReverse) {
+    if (isReverse) {
+      return [
+        { name: "小峮", self: true, msg: "相機沒收，換我幫你拍一張放群組封面。" },
+        { name: "吃瓜群友", self: false, msg: "剛說痴漢は犯罪です，結果反拍更兇笑死" },
+        { name: "小謙", self: false, msg: "等等，那張嘴張太大了刪掉啦" }
+      ];
+    }
+    if (count >= 60) {
+      return [
+        { name: "群組公告", self: false, msg: `偷拍小峮已達 ${count} 張，手機容量正式告急。` },
+        { name: "小峮", self: true, msg: "……算了啦，這次不打你了。" },
+        { name: "全體群友", self: false, msg: "恭喜官宣！不要再說我們真的只是朋友了！" }
+      ];
+    }
+    if (count >= 40) {
+      return [
+        { name: "吃瓜群友A", self: false, msg: `偷拍 ${count} 張，還敢說各玩各的？` },
+        { name: "吃瓜群友B", self: false, msg: "快門連拍聲聽起來色色的⋯" },
+        { name: "小謙", self: false, msg: "純友誼！我只是在測銀杏光線啦！" }
+      ];
+    }
+    if (count >= 15) {
+      return [
+        { name: "小峮", self: true, msg: `剛剛喀嚓 ${count} 聲，你以為我沒聽到？` },
+        { name: "小謙", self: false, msg: "我沒認識的姐姐剛好走過去啊" },
+        { name: "群友", self: false, msg: "這藉口比上次更扯，已截圖" }
+      ];
+    }
+    return [
+      { name: "小峮", self: true, msg: "……你在拍什麼？" },
+      { name: "小謙", self: false, msg: "試一下新相機對焦啦，真的。" },
+      { name: "群友", self: false, msg: `才 ${count} 張就被抓，痴漢は犯罪です！` }
+    ];
+  }
+
+  function renderOmikujiCard(f) {
+    return `
+      <div class="omikuji-card">
+        <div class="omikuji-wave">
+          <div class="omi-seal">
+            <span>∞</span><span>恋みくじ</span><span>∞</span>
+          </div>
+          <div class="omi-body">
+            <div>
+              <span class="omi-pill">曖昧運</span>
+              <div class="omi-fortune-text">${escapeHtml(f.text)}</div>
+            </div>
+            <div class="omi-poem-col">
+              <b style="margin-bottom:2px;">友の歌</b>
+              ${f.poem.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="omi-rank-row">
+            <div><span class="omi-num">${escapeHtml(f.num)}</span></div>
+            <div><span class="omi-luck">${escapeHtml(f.luck)}</span></div>
+          </div>
+          <div class="omi-grid">
+            <div class="omi-cell"><b>${escapeHtml(f.g1[0])}</b>${escapeHtml(f.g1[1])}</div>
+            <div class="omi-cell"><b>${escapeHtml(f.g2[0])}</b>${escapeHtml(f.g2[1])}</div>
+            <div class="omi-cell"><b>${escapeHtml(f.g3[0])}</b>${escapeHtml(f.g3[1])}</div>
+            <div class="omi-cell"><b>${escapeHtml(f.g4[0])}</b>${escapeHtml(f.g4[1])}</div>
+          </div>
+          <div class="omi-footer-note">【${escapeHtml(f.tag)}】・已蒐集 ${collected.length}/12 張靈籤</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function showResultScreen() {
+    gameState = "RESULT";
+    elStage.classList.remove("state-playing");
+    const r = lastResult;
+
+    $("res-count").textContent = r.count;
+    $("res-best-badge").textContent = r.isNewBest ? `刷新最佳 ${bestCount}` : `個人最佳 ${bestCount}`;
+    $("res-excuse").textContent = r.excuse;
+    $("res-ricoh-time").textContent = r.timeStr;
+    $("res-ricoh-count").textContent = `連拍第 ${r.count} 張`;
+    $("res-ricoh-stamp").textContent = r.isReverse ? "換我存證" : "案發現場";
+
+    // RICOH 證物螢幕插圖（反拍時顯示小謙呆臉，高分顯示臉紅小峮）
+    const sceneEl = $("res-ricoh-scene");
+    if (r.isReverse) {
+      sceneEl.innerHTML = `<svg viewBox="0 0 180 140" width="170" height="134" fill="none">
+        <path d="M36 140 C38 100 58 90 90 90 C122 90 142 100 144 140 Z" fill="#DFD2B8" stroke="#2A2421" stroke-width="3"/>
+        <ellipse cx="90" cy="64" rx="36" ry="32" fill="#FADBC4" stroke="#2A2421" stroke-width="3"/>
+        <path d="M52 62 C50 24 70 14 92 14 C114 14 132 26 128 62 Z" fill="#2A2421"/>
+        <g transform="rotate(-10 90 65)">
+          <circle cx="75" cy="66" r="11" fill="rgba(255,255,255,0.5)" stroke="#2A2421" stroke-width="2.6"/>
+          <circle cx="105" cy="66" r="11" fill="rgba(255,255,255,0.5)" stroke="#2A2421" stroke-width="2.6"/>
+        </g>
+        <ellipse cx="90" cy="84" rx="8" ry="10" fill="#C9382E" stroke="#2A2421" stroke-width="2.4"/>
+      </svg>`;
+    } else if (r.count >= 60) {
+      sceneEl.innerHTML = `<svg viewBox="0 0 180 140" width="170" height="134" fill="none">
+        <rect x="0" y="0" width="180" height="140" fill="#FDF2CF"/>
+        <path d="M40 140 Q90 100 140 140 Z" fill="#3D3633" stroke="#2A2421" stroke-width="3"/>
+        <ellipse cx="90" cy="68" rx="38" ry="34" fill="#FCE0CC" stroke="#2A2421" stroke-width="3"/>
+        <ellipse cx="66" cy="76" rx="10" ry="6" fill="#EA8F8D" opacity="0.88"/>
+        <ellipse cx="114" cy="76" rx="10" ry="6" fill="#EA8F8D" opacity="0.88"/>
+        <path d="M50 56 C52 24 72 16 90 16 C108 16 128 24 130 56 Z" fill="#6F4733" stroke="#2A2421" stroke-width="2.6"/>
+        <path d="M68 68 Q75 61 82 68 M98 68 Q105 61 112 68" stroke="#2A2421" stroke-width="2.8" fill="none"/>
+        <path d="M82 84 Q90 92 98 84" stroke="#2A2421" stroke-width="2.6" fill="none"/>
+        <path d="M46 98 Q90 112 134 98 L130 120 Q90 132 50 120 Z" fill="#5D3739" stroke="#2A2421" stroke-width="2.6"/>
+      </svg>`;
+    } else {
+      sceneEl.innerHTML = `<svg viewBox="0 0 180 140" width="170" height="134" fill="none">
+        <path d="M48 140 L52 96 Q90 86 128 96 L132 140 Z" fill="#2A2421"/>
+        <circle cx="34" cy="96" r="22" fill="#CBE1E8" stroke="#2A2421" stroke-width="2.6"/>
+        <ellipse cx="90" cy="64" rx="36" ry="32" fill="#FCE0CC" stroke="#2A2421" stroke-width="3"/>
+        <ellipse cx="66" cy="74" rx="9" ry="5" fill="#EA8F8D" opacity="${Math.min(0.85, 0.25 + r.count * 0.01).toFixed(2)}"/>
+        <ellipse cx="114" cy="74" rx="9" ry="5" fill="#EA8F8D" opacity="${Math.min(0.85, 0.25 + r.count * 0.01).toFixed(2)}"/>
+        <path d="M52 54 C54 24 72 16 90 16 C108 16 126 24 128 54 Z" fill="#6F4733" stroke="#2A2421" stroke-width="2.6"/>
+        <path d="M65 56 L82 62 M115 56 L98 62" stroke="#2A2421" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="76" cy="68" r="5" fill="#FFF" stroke="#2A2421" stroke-width="2.2"/><circle cx="76" cy="68" r="2.4" fill="#2A2421"/>
+        <circle cx="104" cy="68" r="5" fill="#FFF" stroke="#2A2421" stroke-width="2.2"/><circle cx="104" cy="68" r="2.4" fill="#2A2421"/>
+        <path d="M82 86 Q90 81 98 86" stroke="#2A2421" stroke-width="2.8" fill="none"/>
+      </svg>`;
+    }
+
+    // 群組對話渲染（純 textContent，防止 XSS）
+    const chatBox = $("res-chat");
+    chatBox.innerHTML = "";
+    r.chat.forEach((m) => {
+      const line = document.createElement("div");
+      line.className = "chat-line" + (m.self ? " self" : "");
+      const nm = document.createElement("span");
+      nm.className = "chat-name";
+      nm.textContent = m.name + "：";
+      const bb = document.createElement("span");
+      bb.className = "chat-bubble";
+      bb.textContent = m.msg;
+      line.append(nm, bb);
+      chatBox.appendChild(line);
+    });
+
+    $("res-omikuji-wrap").innerHTML = renderOmikujiCard(r.fortune);
+
+    // 還原上次暱稱與按鈕狀態
+    const savedNick = localStorage.getItem(STORE_NICK) || "";
+    $("inp-nick").value = savedNick;
+    $("btn-submit-score").disabled = false;
+    $("btn-submit-score").textContent = "登錄";
+    $("submit-msg").textContent = "";
+
+    updateOvertakeHint(r.count);
+    prefetchBoardForHint(r.count);
+    elResult.classList.remove("hidden");
+    elResult.scrollTop = 0;
+  }
+
+  function updateOvertakeHint(myScore) {
+    const ov = $("res-overtake");
+    const board = cachedBoard.length ? cachedBoard : getLocalBoard();
+    const above = [...board].sort((a, b) => a.photos - b.photos).find((x) => x.photos > myScore);
+    if (above) {
+      ov.textContent = `只差 ${above.photos - myScore} 張就超越「${above.nickname}」了！`;
+    } else if (board.length > 0 && myScore > 0) {
+      ov.textContent = "目前暫居榜首！快登錄截圖貼群組！";
+    } else {
+      ov.textContent = "輸入暱稱登錄排行榜（同暱稱只留最高張數）";
+    }
+  }
+
+  /* 排行榜存取（Google Apps Script＋本機 fallback） */
+  function fetchWithTimeout(url, opts, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 9000);
+    return fetch(url, Object.assign({}, opts, { signal: ctrl.signal }))
+      .finally(() => clearTimeout(timer));
+  }
+
+  /* 結算時背景抓一次雲端榜，讓「只差幾張超越誰」用最新資料 */
+  async function prefetchBoardForHint(myScore) {
+    if (!APPS_SCRIPT_URL) return;
+    try {
+      const res = await fetchWithTimeout(`${APPS_SCRIPT_URL}?action=leaderboard&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.scores)) {
+        cachedBoard = data.scores;
+        if (gameState === "RESULT" && lastResult && lastResult.count === myScore) updateOvertakeHint(myScore);
+      }
+    } catch (_) { /* 失敗就沿用本機資料，不打擾玩家 */ }
+  }
+  function getLocalBoard() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_LOCAL_RANK) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalScore(nickname, photos, tag) {
+    const list = getLocalBoard();
+    const key = nickname.trim().toLowerCase();
+    const exist = list.find((x) => x.nickname.trim().toLowerCase() === key);
+    let updated = false;
+    if (!exist) {
+      list.push({ nickname, photos, bestTitle: tag, updatedAt: Date.now() });
+      updated = true;
+    } else if (photos > exist.photos) {
+      exist.nickname = nickname;
+      exist.photos = photos;
+      exist.bestTitle = tag;
+      exist.updatedAt = Date.now();
+      updated = true;
+    }
+    list.sort((a, b) => b.photos - a.photos || a.updatedAt - b.updatedAt);
+    localStorage.setItem(STORE_LOCAL_RANK, JSON.stringify(list.slice(0, 20)));
+    return { scores: list.slice(0, 20), updated };
+  }
+
+  async function fetchLeaderboard() {
+    const status = $("rank-status");
+    const listEl = $("rank-list");
+    listEl.innerHTML = "";
+
+    if (!APPS_SCRIPT_URL) {
+      cachedBoard = getLocalBoard();
+      status.textContent = "目前為本機榜單模式（填入 APPS_SCRIPT_URL 後即連線群組即時榜）";
+      renderBoard(cachedBoard);
+      return;
+    }
+
+    status.textContent = "讀取群組最新排行中…";
+    try {
+      const res = await fetchWithTimeout(`${APPS_SCRIPT_URL}?action=leaderboard&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.scores)) throw new Error("格式異常");
+      cachedBoard = data.scores;
+      status.textContent = `即時連線中 · 共 ${data.totalPlayers ?? data.scores.length} 位群友挑戰`;
+      renderBoard(cachedBoard);
+    } catch {
+      cachedBoard = getLocalBoard();
+      status.textContent = "連線暫時失敗，先顯示本機紀錄";
+      renderBoard(cachedBoard);
+    }
+  }
+
+  function renderBoard(scores) {
+    const listEl = $("rank-list");
+    listEl.innerHTML = "";
+    if (!scores.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "text-align:center;padding:24px 0;color:var(--ink-soft);font-weight:700;font-size:13px;";
+      empty.textContent = "還沒有紀錄，快搶頭香！";
+      listEl.appendChild(empty);
+      return;
+    }
+    scores.slice(0, 20).forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "rank-row";
+
+      const left = document.createElement("div");
+      left.className = "rank-left";
+
+      const num = document.createElement("span");
+      num.className = "rank-idx";
+      num.textContent = `${idx + 1}.`;
+
+      const name = document.createElement("span");
+      name.className = "rank-name";
+      name.textContent = item.nickname;
+
+      left.append(num, name);
+      if (item.nickname === "小謙" || item.nickname === "小峮") {
+        const vip = document.createElement("span");
+        vip.className = "crown-vip";
+        vip.textContent = "本人降臨";
+        left.appendChild(vip);
+      }
+
+      const pts = document.createElement("span");
+      pts.className = "rank-pts";
+      pts.textContent = `${item.photos} 張`;
+
+      row.append(left, pts);
+      listEl.appendChild(row);
+    });
+  }
+
+  async function submitScore() {
+    if (!lastResult) return;
+    const nick = $("inp-nick").value.trim().slice(0, 12);
+    const msg = $("submit-msg");
+    if (!nick) {
+      msg.textContent = "請先填寫暱稱再登錄喔！";
+      return;
+    }
+    localStorage.setItem(STORE_NICK, nick);
+    const btn = $("btn-submit-score");
+    btn.disabled = true;
+    btn.textContent = "送出中";
+    msg.textContent = "";
+
+    const localRes = saveLocalScore(nick, lastResult.count, lastResult.fortune.tag);
+
+    if (!APPS_SCRIPT_URL) {
+      cachedBoard = localRes.scores;
+      msg.textContent = localRes.updated
+        ? "已存進本機排行榜！（接上試算表後即可群組互通）"
+        : "本機已有更高紀錄，保留原本最高張數。";
+      btn.textContent = "已記錄";
+      updateOvertakeHint(lastResult.count);
+      return;
+    }
+
+    try {
+      // 使用 text/plain 避開 Apps Script CORS preflight
+      const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          nickname: nick,
+          photos: lastResult.count,
+          durationMs: lastResult.durationMs,
+          fortuneId: lastResult.fortune.id,
+          bestTitle: lastResult.fortune.tag
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "送出失敗");
+      cachedBoard = data.scores || [];
+      msg.textContent = data.updated
+        ? `登錄成功！目前第 ${data.rank} 名${nick === "小謙" || nick === "小峮" ? "（當事人現身！）" : ""}`
+        : `未超過你先前的最高紀錄（目前維持第 ${data.rank} 名）`;
+      btn.textContent = "已登錄";
+      updateOvertakeHint(lastResult.count);
+    } catch {
+      msg.textContent = "網路或試算表暫時忙碌，已先存進本機，可稍後再試。";
+      btn.disabled = false;
+      btn.textContent = "重試";
+    }
+  }
+
+  /* 12 張靈籤圖鑑 */
+  function openCollection() {
+    const grid = $("col-grid");
+    grid.innerHTML = "";
+    OMIKUJI_LIST.forEach((f) => {
+      const unlocked = collected.includes(f.id);
+      const card = document.createElement("div");
+      card.className = "col-item" + (unlocked ? "" : " locked");
+      if (unlocked) {
+        card.innerHTML = `<div style="color:var(--red);font-weight:900;font-family:var(--font-serif);">${escapeHtml(f.num)}・${escapeHtml(f.luck)}</div>
+          <div style="font-weight:800;margin:2px 0;">${escapeHtml(f.tag)}</div>
+          <div style="color:var(--ink-soft);line-height:1.4;">${escapeHtml(f.text)}</div>`;
+      } else {
+        card.innerHTML = `<div style="font-weight:900;font-family:var(--font-serif);">${escapeHtml(f.num)}</div>
+          <div style="margin-top:4px;">尚未抽到</div>`;
+      }
+      grid.appendChild(card);
+    });
+    updateColBadge();
+    $("modal-collection").classList.remove("hidden");
+  }
+
+  /* Canvas 2D 生成 9:16 限動分享籤卡 */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+    let line = "";
+    let curY = y;
+    // 句讀與右括號不放在行首（避免「。」「」」單獨掉到下一行）
+    const noLineStart = "，。、；：！？）」』〉》…,.!?)";
+    for (let i = 0; i < text.length; i++) {
+      const test = line + text[i];
+      if (ctx.measureText(test).width > maxW && line && !noLineStart.includes(text[i])) {
+        ctx.fillText(line, x, curY);
+        line = text[i];
+        curY += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, curY);
+  }
+
+  function generateShareCard() {
+    if (!lastResult) return;
+    const r = lastResult;
+    const f = r.fortune;
+    const cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1920;
+    const ctx = cv.getContext("2d");
+
+    // 暖紙底＋方格紋
+    ctx.fillStyle = "#F7F3EA";
+    ctx.fillRect(0, 0, 1080, 1920);
+    ctx.strokeStyle = "rgba(42,36,33,0.06)";
+    ctx.lineWidth = 2;
+    for (let x = 0; x < 1080; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1920); ctx.stroke();
+    }
+    for (let y = 0; y < 1920; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1080, y); ctx.stroke();
+    }
+
+    // 標題
+    ctx.fillStyle = "#C9382E";
+    ctx.font = "700 32px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("RICOH · 群組偷拍實測報告", 540, 150);
+
+    ctx.fillStyle = "#2A2421";
+    ctx.font = "900 84px serif";
+    ctx.fillText("我們真的只是朋友！", 540, 260);
+
+    // RICOH 相機螢幕證物框
+    roundRectPath(ctx, 130, 330, 820, 400, 28);
+    ctx.fillStyle = "#1E1C1A";
+    ctx.fill();
+    ctx.fillStyle = "#96908A";
+    ctx.font = "800 26px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("RICOH GR-EV", 168, 378);
+    ctx.fillStyle = "#E7645A";
+    ctx.textAlign = "right";
+    ctx.fillText("● CAPTURED", 912, 378);
+
+    ctx.fillStyle = r.count >= 60 ? "#FDF2CF" : "#F4ECE0";
+    ctx.fillRect(164, 400, 752, 290);
+
+    ctx.fillStyle = "#2A2421";
+    ctx.textAlign = "center";
+    ctx.font = "900 132px monospace";
+    ctx.fillText(`${r.count} 張`, 540, 560);
+    ctx.font = "700 34px sans-serif";
+    ctx.fillStyle = "#C9382E";
+    ctx.fillText(r.isReverse ? "【反拍彩蛋】相機被小峮搶走了" : "痴漢は犯罪です！當場抓包", 540, 640);
+
+    // 恋みくじ 紅色波浪框卡片
+    ctx.fillStyle = "#FFFEFA";
+    ctx.fillRect(110, 790, 860, 860);
+    ctx.strokeStyle = "#2A2421";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(110, 790, 860, 860);
+
+    ctx.strokeStyle = "#C9382E";
+    ctx.lineWidth = 6;
+    ctx.setLineDash([18, 12]);
+    ctx.strokeRect(142, 822, 796, 796);
+    ctx.setLineDash([]);
+
+    // 封條
+    ctx.strokeRect(360, 858, 360, 74);
+    ctx.fillStyle = "#C9382E";
+    ctx.font = "900 38px serif";
+    ctx.fillText("∞ 恋みくじ ∞", 540, 908);
+
+    // 膠囊標籤
+    roundRectPath(ctx, 190, 978, 190, 58, 29);
+    ctx.fillStyle = "#C9382E";
+    ctx.fill();
+    ctx.fillStyle = "#FFFDF8";
+    ctx.font = "900 30px serif";
+    ctx.fillText("曖昧運", 285, 1018);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2A2421";
+    ctx.font = "600 36px serif";
+    wrapCanvasText(ctx, f.text, 190, 1094, 680, 58);
+
+    // 分隔線＋籤號
+    ctx.strokeStyle = "#C9382E";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(180, 1340); ctx.lineTo(900, 1340); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(540, 1340); ctx.lineTo(540, 1440); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(180, 1440); ctx.lineTo(900, 1440); ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#2A2421";
+    ctx.font = "900 50px serif";
+    ctx.fillText(f.num, 360, 1408);
+    ctx.fillStyle = "#C9382E";
+    ctx.fillText(f.luck, 720, 1408);
+
+    // 四欄
+    const cells = [f.g1, f.g2, f.g3, f.g4];
+    cells.forEach((cell, i) => {
+      const cx = 190 + (i % 2) * 365;
+      const cy = 1476 + Math.floor(i / 2) * 66;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#C9382E";
+      ctx.font = "900 28px serif";
+      const labelW = ctx.measureText(`${cell[0]}：`).width;
+      ctx.fillText(`${cell[0]}：`, cx, cy + 32);
+      ctx.fillStyle = "#2A2421";
+      ctx.font = "700 28px sans-serif";
+      ctx.fillText(cell[1], cx + labelW + 6, cy + 32);
+    });
+
+    // 底部藉口
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6C6158";
+    ctx.font = "700 30px sans-serif";
+    wrapCanvasText(ctx, `藉口：「${r.excuse}」`, 540, 1756, 860, 46);
+
+    ctx.fillStyle = "#2A2421";
+    ctx.font = "700 26px monospace";
+    ctx.fillText(`#小謙小峮 #我們真的只是朋友`, 540, 1854);
+
+    const dataUrl = cv.toDataURL("image/png");
+    $("share-preview-img").src = dataUrl;
+    $("btn-download-card").href = dataUrl;
+    $("modal-share").classList.remove("hidden");
+  }
+
+  function showToast(msg) {
+    const t = $("copy-toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  /* 輸入事件（單指按住／放開，桌機支援空白鍵） */
+  function startHold() {
+    if (gameState !== "PLAYING") return;
+    SFX.unlock();
+    isHolding = true;
+    updateHoldVisual();
+    if (pose === "BACK" || pose === "GINKGO") {
+      triggerShot();
+    } else if (pose === "FRONT" && graceLeft <= 0) {
+      triggerCaught();
+    }
+  }
+
+  function endHold() {
+    if (!isHolding) return;
+    isHolding = false;
+    updateHoldVisual();
+    if (gameState === "PLAYING" && pose === "FRONT" && graceLeft > 0 && !escapedCurrentWatch) {
+      escapedCurrentWatch = true;
+      showWhisper(RELEASE_WHISPERS[Math.floor(Math.random() * RELEASE_WHISPERS.length)]);
+    }
+  }
+
+  elStage.addEventListener("pointerdown", (e) => {
+    if (gameState !== "PLAYING") return;
+    if (e.target.closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (activePointerId !== null) return;
+    activePointerId = e.pointerId;
+    startHold();
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    endHold();
+  });
+
+  window.addEventListener("pointercancel", () => {
+    activePointerId = null;
+    endHold();
+  });
+
+  elStage.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && gameState === "PLAYING" && !e.repeat) {
+      e.preventDefault();
+      startHold();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "Space") endHold();
+  });
+
+  window.addEventListener("blur", () => {
+    activePointerId = null;
+    endHold();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && gameState === "PLAYING") {
+      activePointerId = null;
+      endHold();
+    }
+  });
+
+  /* 按鈕綁定 */
+  elMuteGlobal.addEventListener("click", () => {
+    SFX.toggle();
+    updateMuteIcon();
+  });
+
+  $("btn-start").addEventListener("click", startGame);
+  $("btn-replay").addEventListener("click", startGame);
+  $("btn-res-home").addEventListener("click", () => {
+    elResult.classList.add("hidden");
+    elHome.classList.remove("hidden");
+    gameState = "HOME";
+  });
+
+  $("btn-submit-score").addEventListener("click", submitScore);
+  $("btn-home-rank").addEventListener("click", () => {
+    $("modal-rank").classList.remove("hidden");
+    fetchLeaderboard();
+  });
+  $("btn-res-rank").addEventListener("click", () => {
+    $("modal-rank").classList.remove("hidden");
+    fetchLeaderboard();
+  });
+  $("btn-refresh-rank").addEventListener("click", fetchLeaderboard);
+  $("btn-close-rank").addEventListener("click", () => $("modal-rank").classList.add("hidden"));
+
+  $("btn-home-collection").addEventListener("click", openCollection);
+  $("btn-res-collection").addEventListener("click", openCollection);
+  $("btn-close-col").addEventListener("click", () => $("modal-collection").classList.add("hidden"));
+
+  $("btn-share-card").addEventListener("click", generateShareCard);
+  $("btn-close-share").addEventListener("click", () => $("modal-share").classList.add("hidden"));
+
+  $("btn-copy-text").addEventListener("click", async () => {
+    if (!lastResult) return;
+    const gameUrl = location.href.split(/[?#]/)[0];
+    const text = `《我們真的只是朋友！》我偷拍小峮 ${lastResult.count} 張才被抓包！\n抽到：${lastResult.fortune.num}・${lastResult.fortune.luck}【${lastResult.fortune.tag}】\n藉口：「${lastResult.excuse}」\n不服來挑戰 👉 ${gameUrl}`;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      ta.remove();
+    }
+    showToast(ok ? "已複製戰績文案！" : "此瀏覽器不支援自動複製，請手動截圖");
+  });
+
+  /* 初始化 */
+  updateMuteIcon();
+  updateColBadge();
+})();
+</script>
+</body>
+</html>
