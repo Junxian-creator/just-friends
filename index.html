@@ -1245,6 +1245,153 @@
   }
 
   #copy-toast.show { opacity: 1; }
+
+  /* --- 本人照彩蛋（照片放在你的 Google 雲端，由排行榜後端提供） --- */
+  .photo-card {
+    position: relative;
+    background: #FFFDF8;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-hard);
+    padding: 10px 10px 12px;
+    margin-bottom: 14px;
+    transform: rotate(-1.2deg);
+  }
+  .photo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .photo-head b { color: var(--red); font-family: var(--font-serif); font-size: 15px; }
+  .photo-frame {
+    position: relative;
+    background: var(--paper-deep);
+    border: 1.5px solid var(--ink);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    max-height: 62dvh;
+    object-fit: contain;
+    background: #1E1C1A;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    pointer-events: none;
+  }
+  .photo-loading {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    padding: 40px 0;
+  }
+  .photo-stamp {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: 3px solid var(--red);
+    color: var(--red);
+    background: rgba(255,253,248,0.9);
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 15px;
+    padding: 3px 9px;
+    transform: rotate(8deg);
+    z-index: 2;
+  }
+  .photo-new {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--gold-light);
+    border: 2px solid var(--ink);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    z-index: 2;
+  }
+  .photo-caption {
+    margin-top: 10px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .photo-teaser {
+    background: #FFFDF8;
+    border: 2px dashed var(--ink);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .photo-teaser span { color: var(--red); }
+  .album-section { margin-bottom: 12px; }
+  .album-title {
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 14px;
+    margin: 4px 0 8px;
+  }
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .album-item {
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: #FFFDF8;
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .album-item.locked {
+    background: var(--paper-deep);
+    border-style: dashed;
+    color: var(--ink-soft);
+  }
+  .album-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background: #E4DCCB;
+    border: 1px solid rgba(42,36,33,0.25);
+    margin-bottom: 4px;
+    pointer-events: none;
+    -webkit-touch-callout: none;
+  }
+  .album-lock {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  #photo-viewer img {
+    width: 100%;
+    max-height: 70dvh;
+    object-fit: contain;
+    display: block;
+    background: #1E1C1A;
+    border: 2px solid var(--ink);
+    pointer-events: none;
+    -webkit-touch-callout: none;
+  }
 </style>
 </head>
 <body>
@@ -1498,6 +1645,9 @@
       <button id="btn-home-rank" class="btn-link" type="button">群組排行榜</button>
       <button id="btn-home-collection" class="btn-link" type="button">靈籤圖鑑 (<span id="home-col-num">0</span>/12)</button>
     </div>
+    <div class="home-links" style="margin-top:4px;">
+      <button id="btn-home-album" class="btn-link" type="button">本人相簿 (<span id="home-album-num">0</span>/10)</button>
+    </div>
   </div>
 
   <!-- 結算畫面 -->
@@ -1514,6 +1664,8 @@
         <div class="ricoh-meta-br" id="res-ricoh-count">連拍第 0 張</div>
       </div>
     </div>
+
+    <div id="res-photo-wrap"></div>
 
     <div class="res-score-row">
       <div>
@@ -1553,6 +1705,7 @@
       <button id="btn-res-rank" class="btn-outline" type="button">看即時排行</button>
       <button id="btn-res-collection" class="btn-outline" type="button">靈籤圖鑑</button>
       <button id="btn-res-home" class="btn-outline" type="button">回首頁</button>
+      <button id="btn-res-album" class="btn-outline" type="button" style="grid-column:1 / -1;">本人相簿 (<span id="res-album-num">0</span>/10)</button>
     </div>
   </div>
 
@@ -1595,6 +1748,28 @@
     </div>
   </div>
 
+  <!-- 本人相簿 Modal -->
+  <div id="modal-album" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">本人相簿 (<span id="album-count">0</span>/10)</h2>
+        <button id="btn-close-album" class="icon-btn" type="button" style="width:32px;height:32px;font-size:14px;">✕</button>
+      </div>
+      <div id="album-body"></div>
+    </div>
+  </div>
+
+  <!-- 單張照片檢視 -->
+  <div id="photo-viewer" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="viewer-title">本人照</h2>
+        <button id="btn-close-viewer" class="icon-btn" type="button" style="width:32px;height:32px;font-size:14px;">✕</button>
+      </div>
+      <div id="viewer-body"></div>
+    </div>
+  </div>
+
   <div id="copy-toast">已複製戰績！</div>
 </div>
 
@@ -1612,6 +1787,23 @@
   const STORE_MUTE = "jf_ricoh_mute_v2";
   const STORE_LOCAL_RANK = "jf_ricoh_local_rank_v2";
   const STORE_STREAK_FAIL = "jf_ricoh_quick_fail_v2";
+  const STORE_PHOTOS = "jf_ricoh_photos_v1";
+
+  /* 本人照彩蛋：小峮靠張數解鎖；小謙在「搶相機反拍」時依序解鎖 */
+  const CHUN_PHOTOS = [
+    { n: 1, at: 20, title: "銀杏遮臉", cap: "拿一片銀杏遮住臉，結果還是被你拍到了。" },
+    { n: 2, at: 35, title: "抓包還比耶", cap: "明明發現被偷拍，還對鏡頭比 YA，這是默許的意思嗎？" },
+    { n: 3, at: 50, title: "回頭偷看", cap: "蹲在滿地銀杏裡，偷偷回頭看你一眼。" },
+    { n: 4, at: 60, title: "這片給你", cap: "遞出銀杏葉的那一刻，「只是朋友」已經說不出口了。" },
+    { n: 5, at: 80, title: "心動到閉眼", cap: "傳說級證物：雙手抱胸、閉眼心動，連旁邊的超夢都在見證。" }
+  ];
+  const CHIEN_PHOTOS = [
+    { n: 1, title: "回頭被抓", cap: "走在路上被叫住，回頭那一瞬間就被反拍了。" },
+    { n: 2, title: "手震黑歷史", cap: "推眼鏡傻笑到整張糊掉，這張已設為群組封面。" },
+    { n: 3, title: "看手機傻笑", cap: "盯著手機笑成這樣，到底在跟誰聊天？" },
+    { n: 4, title: "同一棵銀杏", cap: "站在同一棵銀杏樹下，還說只是朋友誰會信。" },
+    { n: 5, title: "比心罪證", cap: "終極黑歷史：親手比出愛心，罪證確鑿。" }
+  ];
 
   /* 12 張可收集「恋みくじ」靈籤（含原照片第九番・吉梗與四個內梗） */
   const OMIKUJI_LIST = [
@@ -1637,7 +1829,7 @@
       poem: ["一轉頭間", "無所遁形", "電燈泡號", "正式發車"],
       text: "本次偷拍被判定為毫無殺傷力的送頭行為，小峮連飲料都還沒喝完就成功攔截。",
       g1: ["存活時長", "眨眼瞬間"], g2: ["群組評語", "太嫩了吧"],
-      g3: ["宜", "多喝溫水"], g4: ["忌", "開閃光燈"]
+      g3: ["宜", "找玄米律師"], g4: ["忌", "開閃光燈"]
     },
     {
       id: 4, num: "第四番", luck: "中吉", tag: "裝不熟籤",
@@ -1659,15 +1851,15 @@
       id: 6, num: "第六番", luck: "中吉", tag: "各玩各的",
       minCount: 16, maxCount: 44,
       poem: ["說好分開", "各自散步", "鏡頭裡頭", "全都是妳"],
-      text: "表面上各玩各的，相簿裡卻只拍了同一個人。這份純友誼的含金量讓大家很懷疑。",
-      g1: ["各玩各的", "0% 成立"], g2: ["空間佔用", "4.8 GB"],
-      g3: ["宜", "承認順手"], g4: ["忌", "說只是風景"]
+      text: "表面上各玩各的，還堅稱「她是旅伴，不是伴侶」，相簿裡卻只拍了同一個人。這份純友誼的含金量讓大家很懷疑。",
+      g1: ["各玩各的", "0% 成立"], g2: ["旅伴含量", "嚴重超標"],
+      g3: ["宜", "改口叫伴侶"], g4: ["忌", "說只是風景"]
     },
     {
       id: 7, num: "第七番", luck: "吉", tag: "偷喝證人",
       minCount: 20, maxCount: 52,
       poem: ["玻璃瓶響", "團扇輕搖", "眼神飄忽", "早有預謀"],
-      text: "趁著人家喝飲料連拍幾十張，卻忘了快門聲比群組起鬨還要大聲。",
+      text: "趁著人家喝飲料連拍幾十張，還說不能被女人左右，結果鏡頭左右全都是她。快門聲比群組起鬨還要大聲。",
       g1: ["隱匿技巧", "勉強及格"], g2: ["嫌疑指數", "81%"],
       g3: ["宜", "分她一杯"], g4: ["忌", "偷笑出聲"]
     },
@@ -1720,7 +1912,10 @@
     "不是說好各玩各的嗎？我是怕走丟才定位拍一下。",
     "新買的 RICOH 測光怪怪的，我對著臉多測了幾張。",
     "群組規定要回報狀況，這只是例行公務！",
-    "手滑！真的只是按太快手滑！"
+    "手滑！真的只是按太快手滑！",
+    "她是旅伴，不是伴侶！幫旅伴拍照很正常吧？",
+    "我已經諮詢過玄米律師了，拍旅伴不構成犯罪（大概）。",
+    "我不能被女人左右⋯⋯所以只好站在她右邊偷拍。"
   ];
 
   const RELEASE_WHISPERS = [
@@ -1729,7 +1924,10 @@
     "好險！差點變痴漢は犯罪です",
     "我沒認識的姐姐（眼神飄移）",
     "假裝看地板，其實耳朵超紅",
-    "手比承認喜歡還快收回去了"
+    "手比承認喜歡還快收回去了",
+    "她是旅伴，不是伴侶（硬要強調）",
+    "不能被女人左右⋯⋯但可以左右都是女人",
+    "在日本單身就可以這樣亂搞？"
   ];
 
   /* 簡易 Web Audio 音效合成（零外部檔案） */
@@ -1920,6 +2118,13 @@
   let bestCount = Number(localStorage.getItem(STORE_BEST) || 0);
   let collected = JSON.parse(localStorage.getItem(STORE_COL) || "[]");
   let quickFailStreak = Number(localStorage.getItem(STORE_STREAK_FAIL) || 0);
+  let photoBook = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE_PHOTOS) || "{}");
+      return { chun: Array.isArray(v.chun) ? v.chun : [], chien: Array.isArray(v.chien) ? v.chien : [] };
+    } catch { return { chun: [], chien: [] }; }
+  })();
+  const photoCache = {};
 
   let roundStartMs = 0;
   let stateTimer = 0;
@@ -2053,9 +2258,8 @@
     // 玩家學會操作後收起底部提示，避免一直擋住小謙的相機
     if (photoCount >= 3) elPlayHint.style.display = "none";
 
-    if (photoCount === 20 || photoCount === 40) {
-      showWhisper(photoCount === 20 ? "快門太密⋯聽起來色色的" : "說好各玩各的呢？");
-    }
+    const milestone = { 20: "快門太密⋯聽起來色色的", 30: "在日本單身就可以這樣亂搞？", 40: "說好各玩各的呢？" };
+    if (milestone[photoCount]) showWhisper(milestone[photoCount]);
   }
 
   function updateHoldVisual() {
@@ -2300,6 +2504,11 @@
       updateColBadge();
     }
 
+    lastPhotoBookChun = photoBook.chun.slice();
+    const photo = decidePhoto(photoCount, isReverse);
+    savePhotoBook();
+    if (photo && APPS_SCRIPT_URL) loadPhoto(photo.who, photo.n); // 趁抓包動畫時先下載
+
     const excuse = EXCUSES[Math.floor(Math.random() * EXCUSES.length)];
     const nowTime = new Date();
     const timeStr = `${String(nowTime.getHours()).padStart(2, "0")}:${String(nowTime.getMinutes()).padStart(2, "0")}`;
@@ -2311,6 +2520,7 @@
       isReverse,
       fortune,
       excuse,
+      photo,
       timeStr,
       chat: buildChatLog(photoCount, isReverse)
     };
@@ -2332,6 +2542,27 @@
   }
 
   function buildChatLog(count, isReverse) {
+    if (isReverse && Math.random() < 0.5) {
+      return [
+        { name: "小峮", self: true, msg: "相機我先保管，證物交給玄米律師。" },
+        { name: "玄米律師", self: false, msg: "本案罪證確鑿，建議當事人直接和解（請吃飯）。" },
+        { name: "小謙", self: false, msg: "我不能被女人左右⋯⋯好啦我錯了。" }
+      ];
+    }
+    if (!isReverse && count >= 40 && count < 60 && Math.random() < 0.5) {
+      return [
+        { name: "吃瓜群友A", self: false, msg: `${count} 張？在日本單身就可以這樣亂搞喔？` },
+        { name: "小謙", self: false, msg: "她是旅伴，不是伴侶！" },
+        { name: "吃瓜群友B", self: false, msg: "旅伴會拍到記憶體爆掉嗎，玄米律師你說說看" }
+      ];
+    }
+    if (!isReverse && count >= 15 && count < 40 && Math.random() < 0.5) {
+      return [
+        { name: "群友", self: false, msg: "不是說不能被女人左右嗎？" },
+        { name: "群友", self: false, msg: "結果相簿左右全都是同一個女人笑死" },
+        { name: "小謙", self: false, msg: `才 ${count} 張而已，旅伴紀錄而已啦` }
+      ];
+    }
     if (isReverse) {
       return [
         { name: "小峮", self: true, msg: "相機沒收，換我幫你拍一張放群組封面。" },
@@ -2475,6 +2706,7 @@
     });
 
     $("res-omikuji-wrap").innerHTML = renderOmikujiCard(r.fortune);
+    renderResultPhoto(r);
 
     // 還原上次暱稱與按鈕狀態
     const savedNick = localStorage.getItem(STORE_NICK) || "";
@@ -2500,6 +2732,201 @@
     } else {
       ov.textContent = "輸入暱稱登錄排行榜（同暱稱只留最高張數）";
     }
+  }
+
+  /* ---------- 本人照彩蛋 ---------- */
+  function savePhotoBook() {
+    localStorage.setItem(STORE_PHOTOS, JSON.stringify(photoBook));
+    updateAlbumBadge();
+  }
+
+  function updateAlbumBadge() {
+    const n = photoBook.chun.length + photoBook.chien.length;
+    ["home-album-num", "res-album-num", "album-count"].forEach((id) => { const el = $(id); if (el) el.textContent = n; });
+  }
+
+  // 決定這一局解鎖哪張（反拍 → 小謙下一張；否則 → 小峮達到的最高門檻）
+  function decidePhoto(count, isReverse) {
+    if (isReverse) {
+      const next = CHIEN_PHOTOS.find((p) => !photoBook.chien.includes(p.n));
+      const pick = next || CHIEN_PHOTOS[Math.floor(Math.random() * CHIEN_PHOTOS.length)];
+      const isNew = !photoBook.chien.includes(pick.n);
+      if (isNew) { photoBook.chien.push(pick.n); photoBook.chien.sort((a, b) => a - b); }
+      return { who: "chien", n: pick.n, title: pick.title, cap: pick.cap, isNew };
+    }
+    const reached = CHUN_PHOTOS.filter((p) => count >= p.at);
+    if (!reached.length) return null;
+    reached.forEach((p) => { if (!photoBook.chun.includes(p.n)) photoBook.chun.push(p.n); });
+    photoBook.chun.sort((a, b) => a - b);
+    const top = reached[reached.length - 1];
+    return { who: "chun", n: top.n, title: top.title, cap: top.cap, isNew: !lastPhotoBookChun.includes(top.n) };
+  }
+  let lastPhotoBookChun = [];
+
+  // 向後端要照片（照片不在 GitHub 上；後端讀你雲端硬碟裡的檔案）
+  function loadPhoto(who, n) {
+    const key = `${who}_${n}`;
+    if (photoCache[key]) return photoCache[key];
+    if (!APPS_SCRIPT_URL) return Promise.resolve(null);
+    photoCache[key] = fetchWithTimeout(`${APPS_SCRIPT_URL}?action=photo&who=${who}&n=${n}`, { method: "GET", redirect: "follow" }, 15000)
+      .then((r) => r.json())
+      .then((d) => (d && d.ok && typeof d.data === "string" && d.data.startsWith("data:image/jpeg;base64,")) ? d.data : null)
+      .catch(() => null)
+      .then((v) => { if (!v) delete photoCache[key]; return v; });
+    return photoCache[key];
+  }
+
+  function makeImg(src, cls) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "本人照";
+    img.draggable = false;
+    if (cls) img.className = cls;
+    img.addEventListener("contextmenu", (e) => e.preventDefault());
+    return img;
+  }
+
+  function renderResultPhoto(r) {
+    const wrap = $("res-photo-wrap");
+    wrap.innerHTML = "";
+    if (!APPS_SCRIPT_URL) return;
+    const ph = r.photo;
+    if (!ph) {
+      // 還沒達到門檻：提示下一張要幾張
+      const next = CHUN_PHOTOS.find((p) => r.count < p.at);
+      if (!next) return;
+      const t = document.createElement("div");
+      t.className = "photo-teaser";
+      t.innerHTML = `📷 再偷拍 <span>${next.at - r.count}</span> 張（滿 ${next.at} 張），就能解鎖<span>小峮本人照</span>！`;
+      wrap.appendChild(t);
+      return;
+    }
+    const total = ph.who === "chun" ? photoBook.chun.length : photoBook.chien.length;
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    const head = document.createElement("div");
+    head.className = "photo-head";
+    const left = document.createElement("b");
+    left.textContent = ph.who === "chun" ? `小峮本人照 No.${ph.n}「${ph.title}」` : `反拍黑歷史 No.${ph.n}「${ph.title}」`;
+    const right = document.createElement("span");
+    right.textContent = `已收集 ${total}/5`;
+    head.append(left, right);
+
+    const frame = document.createElement("div");
+    frame.className = "photo-frame";
+    const loading = document.createElement("div");
+    loading.className = "photo-loading";
+    loading.textContent = "證物沖洗中⋯";
+    frame.appendChild(loading);
+
+    const cap = document.createElement("div");
+    cap.className = "photo-caption";
+    cap.textContent = ph.cap;
+
+    card.append(head, frame, cap);
+    wrap.appendChild(card);
+
+    loadPhoto(ph.who, ph.n).then((src) => {
+      if (!src) { wrap.innerHTML = ""; return; } // 照片被收回或連線失敗：安靜隱藏
+      frame.innerHTML = "";
+      const stamp = document.createElement("div");
+      stamp.className = "photo-stamp";
+      stamp.textContent = ph.who === "chun" ? "本人解鎖" : "換我存證";
+      frame.appendChild(stamp);
+      if (ph.isNew) {
+        const nb = document.createElement("div");
+        nb.className = "photo-new";
+        nb.textContent = "NEW！新解鎖";
+        frame.appendChild(nb);
+      }
+      frame.appendChild(makeImg(src));
+    });
+  }
+
+  function openViewer(who, item) {
+    $("viewer-title").textContent = `${who === "chun" ? "小峮本人照" : "反拍黑歷史"} No.${item.n}「${item.title}」`;
+    const body = $("viewer-body");
+    body.innerHTML = "";
+    const loading = document.createElement("div");
+    loading.className = "photo-loading";
+    loading.style.textAlign = "center";
+    loading.textContent = "證物沖洗中⋯";
+    body.appendChild(loading);
+    $("photo-viewer").classList.remove("hidden");
+    loadPhoto(who, item.n).then((src) => {
+      body.innerHTML = "";
+      if (!src) {
+        const m = document.createElement("div");
+        m.className = "photo-loading";
+        m.style.textAlign = "center";
+        m.textContent = "照片暫時無法顯示（可能已被收回）";
+        body.appendChild(m);
+        return;
+      }
+      body.appendChild(makeImg(src));
+      const cap = document.createElement("div");
+      cap.className = "photo-caption";
+      cap.textContent = item.cap;
+      body.appendChild(cap);
+    });
+  }
+
+  function openAlbum() {
+    const body = $("album-body");
+    body.innerHTML = "";
+    const sections = [
+      { who: "chun", title: "小峮本人照（靠偷拍張數解鎖）", list: CHUN_PHOTOS, got: photoBook.chun,
+        lockText: (p) => `偷拍滿 ${p.at} 張解鎖` },
+      { who: "chien", title: "小謙反拍黑歷史（觸發搶相機彩蛋解鎖）", list: CHIEN_PHOTOS, got: photoBook.chien,
+        lockText: (p) => `第 ${p.n} 次反拍彩蛋解鎖` }
+    ];
+    sections.forEach((sec) => {
+      const box = document.createElement("div");
+      box.className = "album-section";
+      const h = document.createElement("div");
+      h.className = "album-title";
+      h.textContent = `${sec.title}　${sec.got.length}/5`;
+      const grid = document.createElement("div");
+      grid.className = "album-grid";
+      sec.list.forEach((p) => {
+        const it = document.createElement("div");
+        const unlocked = sec.got.includes(p.n);
+        it.className = "album-item" + (unlocked ? "" : " locked");
+        if (unlocked) {
+          const ph = document.createElement("div");
+          ph.className = "album-lock";
+          ph.textContent = "⋯";
+          it.appendChild(ph);
+          const t = document.createElement("div");
+          t.textContent = `No.${p.n}「${p.title}」`;
+          it.appendChild(t);
+          it.style.cursor = "pointer";
+          it.addEventListener("click", () => openViewer(sec.who, p));
+          loadPhoto(sec.who, p.n).then((src) => {
+            if (src) ph.replaceWith(makeImg(src, "album-thumb"));
+            else ph.textContent = "✕";
+          });
+        } else {
+          const lk = document.createElement("div");
+          lk.className = "album-lock";
+          lk.textContent = "🔒";
+          const t = document.createElement("div");
+          t.textContent = `No.${p.n}・${sec.lockText(p)}`;
+          it.append(lk, t);
+        }
+        grid.appendChild(it);
+      });
+      box.append(h, grid);
+      body.appendChild(box);
+    });
+    if (!APPS_SCRIPT_URL) {
+      const m = document.createElement("div");
+      m.className = "photo-loading";
+      m.textContent = "（需連上群組排行榜才看得到照片）";
+      body.appendChild(m);
+    }
+    updateAlbumBadge();
+    $("modal-album").classList.remove("hidden");
   }
 
   /* 排行榜存取（Google Apps Script＋本機 fallback） */
@@ -2969,6 +3396,10 @@
   $("btn-close-col").addEventListener("click", () => $("modal-collection").classList.add("hidden"));
 
   $("btn-share-card").addEventListener("click", generateShareCard);
+  $("btn-home-album").addEventListener("click", openAlbum);
+  $("btn-res-album").addEventListener("click", openAlbum);
+  $("btn-close-album").addEventListener("click", () => $("modal-album").classList.add("hidden"));
+  $("btn-close-viewer").addEventListener("click", () => $("photo-viewer").classList.add("hidden"));
   $("btn-close-share").addEventListener("click", () => $("modal-share").classList.add("hidden"));
 
   $("btn-copy-text").addEventListener("click", async () => {
@@ -2995,6 +3426,7 @@
   /* 初始化 */
   updateMuteIcon();
   updateColBadge();
+  updateAlbumBadge();
 })();
 </script>
 </body>
